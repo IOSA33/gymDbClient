@@ -1,0 +1,275 @@
+import { type ReactElement, useEffect, useState } from "react";
+import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Link, useLocation, useNavigate } from "react-router-native";
+import Text from "../Tools/Text";
+import theme from "../../theme";
+import useDatabase from "../../hooks/useDatabase";
+import { type IDaysActivity, type IInfoLogs, type IUserExerciseNameActivity } from "../../interfaces";
+import Grapth from "../Tools/Graph";
+
+interface PageState {
+    id: number;
+}
+
+const OnePageInfo = (): ReactElement => {
+    const { getOneExercisesByIdActivity, deleteLastActivityById, deleteExercise, getOneExerciseByNameGoalDone, getAllActivityDaysByExerciseId, deleteOneActivityDayByExerciseId } = useDatabase();
+    const [data, setData] = useState<IUserExerciseNameActivity[]>([]);
+    const [infoGoal, setInfoGoal] = useState<IInfoLogs[]>([]);
+    const [workouts, setWorkouts] = useState<IDaysActivity[]>([]);
+    const [setRefresh] = useState<boolean>(false);
+    const [open, setOpen] = useState<boolean>(false);
+    const [openActivity, setOpenActivity] = useState<boolean>(false);
+    const [sure, setSure] = useState<boolean>(false);
+    const location = useLocation();
+    const stateFromInfoMainPage = location.state as PageState | null;
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const getData = async (): Promise<void> => {
+            if (stateFromInfoMainPage?.id === undefined) return;
+            const data = await getOneExercisesByIdActivity(stateFromInfoMainPage.id);
+            setData(data);
+            const data1 = await getOneExerciseByNameGoalDone(stateFromInfoMainPage.id);
+            setInfoGoal(data1);
+            const data2 = await getAllActivityDaysByExerciseId(stateFromInfoMainPage.id);
+            setWorkouts(data2);
+        };
+        void getData();
+    }, [getOneExercisesByIdActivity, stateFromInfoMainPage?.id, setRefresh, getOneExerciseByNameGoalDone, getAllActivityDaysByExerciseId]);
+
+    if (stateFromInfoMainPage === null) {
+        return <Text>Change settings from add activity page and some state to it :)</Text>;
+    }
+
+    const onDeleteExactId = (workoutId: number): void => {
+        Alert.alert(
+            "Delete this Workout",
+            "Are you sure you want to delete this Activity?",
+            [
+                {
+                    text: "Cancel",
+                    style: "cancel",
+                },
+                {
+                    text: "Delete",
+                    style: "destructive",
+                    onPress: async () => {
+                        await deleteOneActivityDayByExerciseId(workoutId);
+                        navigate("/infomainpage");
+                    },
+                },
+            ],
+        );
+    };
+
+    const onDelete = (): void => {
+        Alert.alert(
+            "Delete Exercise",
+            "If you delete exercise All data will disappear!",
+            [
+                {
+                    text: "Cancel",
+                    style: "cancel",
+                },
+                {
+                    text: "Delete",
+                    style: "destructive",
+                    onPress: async () => {
+                        await deleteExercise(stateFromInfoMainPage.id);
+                        navigate("/infomainpage");
+                    },
+                },
+            ],
+        );
+    };
+
+    const onDeleteLastActivity = (): void => {
+        Alert.alert(
+            "Delete activity",
+            "Are you sure you want to delete last activity?",
+            [
+                {
+                    text: "Cancel",
+                    style: "cancel",
+                },
+                {
+                    text: "Delete",
+                    style: "destructive",
+                    onPress: async () => {
+                        await deleteLastActivityById(stateFromInfoMainPage.id);
+                        navigate("/infomainpage");
+                    },
+                },
+            ],
+        );
+    };
+
+    return (
+        <View style={styles.container}>
+            <View style={{ borderWidth: theme.borders.borderWidth, borderColor: theme.borders.borderColor, borderRadius: theme.borders.borderRadius, padding: 10, marginTop: 10 }}>
+                <Text fontWeight="bold" style={{ fontSize: 25 }}>{infoGoal[0]?.name}</Text>
+                <View>
+                    <Text>
+                        Goal of today:
+                        {" "}
+                        {infoGoal[0]?.goal}
+                    </Text>
+                    <Text>
+                        You are done:
+                        {" "}
+                        {infoGoal[0]?.done}
+                    </Text>
+                </View>
+            </View>
+
+            <View style={{ flexDirection: "row", marginTop: 10, justifyContent: "space-between" }}>
+                <Link to="/infomainpage" style={styles.back} underlayColor={theme.colors.CancelButtonPressed}>
+                    <Text fontSize="subheading" color="white">
+                        Back
+                    </Text>
+                </Link>
+                <Link to="/goalsonesetting" style={styles.goalButton} state={{ id: stateFromInfoMainPage.id, change: infoGoal[0]?.name, currentValue: infoGoal[0]?.goal, execute: infoGoal[0]?.name }}>
+                    <Text color="white">Change Goal</Text>
+                </Link>
+                <Pressable
+                    style={styles.actionButton}
+                    onPress={() => {
+                        setOpenActivity(!openActivity);
+                        setSure(false);
+                        setOpen(false);
+                    }}
+                >
+                    {!openActivity && <Text color="white">Activity</Text>}
+                    {openActivity && <Text color="white">Close</Text>}
+                </Pressable>
+                <Pressable
+                    style={styles.actionButton}
+                    onPress={() => {
+                        setOpen(!open);
+                        setSure(false);
+                        setOpenActivity(false);
+                    }}
+                >
+                    {!open && <Text color="white">Actions</Text>}
+                    {open && <Text color="white">Close</Text>}
+                </Pressable>
+            </View>
+
+            <View style={{ alignItems: "center", width: "100%", marginTop: 10, borderWidth: theme.borders.borderWidth, borderColor: theme.borders.borderColor, borderRadius: theme.borders.borderRadius, padding: 5 }}>
+                <Text>Graph of Activity</Text>
+                <View style={{ width: "100%" }}>
+                    <Grapth data={data[0]?.activity.map((j) => { return { x: new Date(j.day).getTime(), y: j.doneByDay }; }) ?? []} />
+                </View>
+            </View>
+
+            {open && (
+                <View style={{ flex: 1, marginTop: 10, padding: 5 }}>
+                    <Text fontWeight="bold" fontSize="subheading">Actions for Exercise</Text>
+
+                    <Pressable
+                        style={styles.deleteButton}
+                        onPress={onDeleteLastActivity}
+                    >
+                        <Text color="white">Delete last activity</Text>
+                    </Pressable>
+
+                    <View style={{ marginTop: "auto", flexDirection: "row" }}>
+                        <Pressable
+                            style={{ backgroundColor: sure ? "orange" : "red", padding: 10, borderRadius: theme.borders.borderRadius }}
+                            onPress={() => { setSure(!sure); }}
+                        >
+
+                            {!sure && <Text color="white">Delete exercise and all Data?</Text>}
+                            {sure && <Text color="white">Cancel</Text>}
+                        </Pressable>
+
+                        {sure && (
+                            <Pressable
+                                style={styles.sureButton}
+                                onPress={onDelete}
+                            >
+                                <Text color="white">Are you sure?</Text>
+                            </Pressable>
+                        ) }
+                    </View>
+                </View>
+            )}
+
+            {!open && openActivity && (
+                <View style={{ flex: 1, marginTop: 10 }}>
+                    <Text>Your activity by days</Text>
+                    <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+                        {workouts.map((i) => {
+                            return (
+                                <View key={i.id} style={{ flexDirection: "row", padding: 10, borderWidth: theme.borders.borderWidth, borderColor: theme.borders.borderColor, borderRadius: theme.borders.borderRadius, marginTop: 5, alignItems: "center" }}>
+                                    <Text>
+                                        {i.day}
+                                        ,
+                                        {" "}
+                                        {i.done}
+                                    </Text>
+                                    <Pressable
+                                        style={{ marginLeft: "auto", backgroundColor: "red", borderRadius: theme.borders.borderRadius, padding: 5 }}
+                                        onPress={() => {
+                                            onDeleteExactId(i.id);
+                                        }}
+                                    >
+                                        <Text color="white">Delete</Text>
+                                    </Pressable>
+                                </View>
+                            );
+                        })}
+                    </ScrollView>
+                </View>
+            )}
+        </View>
+    );
+};
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+    },
+    deleteButton: {
+        backgroundColor: "red",
+        alignSelf: "flex-start",
+        borderRadius: theme.borders.borderRadius,
+        padding: 10,
+    },
+    sureButton: {
+        marginLeft: "auto",
+        backgroundColor: "red",
+        padding: 10,
+        borderRadius: theme.borders.borderRadius,
+    },
+    goalButton: {
+        borderRadius: theme.borders.borderRadius,
+        backgroundColor: "#33b86d",
+        padding: 10,
+        justifyContent: "center",
+    },
+    actionButton: {
+        borderRadius: theme.borders.borderRadius,
+        backgroundColor: theme.colors.MainButtonBackground,
+        padding: 10,
+        justifyContent: "center",
+    },
+    header: {
+        flexDirection: "row",
+        justifyContent: "center",
+        alignItems: "center",
+        borderWidth: theme.borders.borderWidth,
+        borderColor: theme.borders.borderColor,
+        borderRadius: theme.borders.borderRadius,
+        padding: 5,
+    },
+    back: {
+        padding: 10,
+        width: 80,
+        alignItems: "center",
+        borderRadius: theme.borders.borderRadius,
+        backgroundColor: theme.colors.CancelButton,
+    },
+});
+
+export default OnePageInfo;

@@ -1,0 +1,358 @@
+import { useSQLiteContext } from "expo-sqlite";
+import { type IDays, type IUserExerciseNameActivity, type IDefaultData, type IInfoLogs, type IUserExercises, type IUserInfoGoals, type IUserWorkout, type IDaysActivity } from "../interfaces";
+import { useCallback } from "react";
+
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+const useDatabase = () => {
+    const db = useSQLiteContext();
+
+    const addDataHeight = async (height: number): Promise<void> => {
+        if (height <= 0) throw new Error("Heigth cant be negative.");
+
+        await db.runAsync(
+            `INSERT INTO userDefaultStats (id, height) VALUES (1, ?)
+            ON CONFLICT(id) DO UPDATE SET height = excluded.height`,
+            height,
+        );
+    };
+
+    const addDataWeight = async (weight: number): Promise<void> => {
+        if (weight <= 0) throw new Error("Weight cant be negative.");
+
+        await db.runAsync(`INSERT OR IGNORE INTO userExercises (name) VALUES (?)`, ["weight"]);
+        await db.runAsync(
+            `INSERT INTO userWorkouts (exercise_id, reps_or_value)
+            VALUES ((SELECT id FROM userExercises WHERE name = 'weight'), ?)`,
+            weight,
+        );
+
+        await db.runAsync(
+            `INSERT INTO userDefaultStats (id, weight) VALUES (1, ?)
+            ON CONFLICT(id) DO UPDATE SET weight = excluded.weight`,
+            weight,
+        );
+    };
+
+    const addExercise = async (exercise: string, reps_or_value: number): Promise<void> => {
+        if (!exercise || reps_or_value <= 0) throw new Error("Define some exercise or value more than 0.");
+
+        await db.runAsync(`INSERT OR IGNORE INTO userExercises (name) VALUES (?)`, [exercise]);
+
+        await db.runAsync(
+            `INSERT INTO userWorkouts (exercise_id, reps_or_value)
+            VALUES ((SELECT id FROM userExercises WHERE name = ?), ?)`,
+            exercise,
+            reps_or_value,
+        );
+    };
+
+    const addExerciseByDay = async (exercise: string, reps_or_value: number, date: Date): Promise<void> => {
+        if (!exercise || reps_or_value <= 0) throw new Error("Define some exercise or value more than 0.");
+
+        await db.runAsync(`INSERT OR IGNORE INTO userExercises (name) VALUES (?)`, [exercise]);
+
+        const toSqlite = (d: Date): string => {
+            return d.toISOString().slice(0, 19).replace("T", " ");
+        };
+
+        await db.runAsync(
+            `INSERT INTO userWorkouts (exercise_id, reps_or_value, created_at)
+            VALUES ((SELECT id FROM userExercises WHERE name = ?), ?, ?)`,
+            exercise,
+            reps_or_value,
+            toSqlite(date),
+        );
+    };
+
+    const addExerciseAndGoal = async (exercise: string, goal: number): Promise<void> => {
+        if (!exercise || goal <= 0) throw new Error("Define some exercise or value more than 0.");
+
+        await db.runAsync(`INSERT OR IGNORE INTO userExercises (name) VALUES (?)`, [exercise]);
+
+        await changeGoals(exercise, goal);
+    };
+
+    const changeGoals = async (exercise: string, goal: number): Promise<void> => {
+        if (!exercise || goal <= 0) throw new Error("Define some exercise or value more than 0.");
+
+        await db.runAsync(
+            `INSERT INTO userExercisesGoals (exercise_id, goal) 
+            VALUES (
+                (SELECT id FROM userExercises WHERE name=(?)), ?)
+            ON CONFLICT(exercise_id) DO UPDATE SET goal = excluded.goal`,
+            exercise,
+            goal,
+        );
+    };
+
+    const getAllDataDefault = useCallback(async (): Promise<IDefaultData[]> => {
+        const allRows = await db.getAllAsync<IDefaultData>("SELECT * FROM userDefaultStats");
+        return allRows;
+    }, [db]);
+
+    const getAllWorkouts = useCallback(async (): Promise<IUserWorkout[]> => {
+        const allRows = await db.getAllAsync<IUserWorkout>("SELECT * FROM userWorkouts");
+        return allRows;
+    }, [db]);
+
+    const getAllExercises = useCallback(async (): Promise<IUserExercises[]> => {
+        const allRows = await db.getAllAsync<IUserExercises>("SELECT * FROM userExercises");
+        return allRows;
+    }, [db]);
+
+    const getALLExercisesByNameGoalDone = useCallback(async (): Promise<IInfoLogs[]> => {
+        const allRows = await db.getAllAsync<IInfoLogs>(`
+            SELECT userExercises.id, userExercises.name, g.goal, COALESCE(w.done, 0) AS done
+            FROM userExercises
+            JOIN userExercisesGoals g ON g.exercise_id = userExercises.id
+            LEFT JOIN (
+                SELECT exercise_id, SUM(reps_or_value) AS done
+                FROM userWorkouts
+                WHERE date(created_at, 'localtime') = date('now', 'localtime')
+                GROUP BY exercise_id
+            ) w ON w.exercise_id = userExercises.id
+        `);
+        return allRows;
+    }, [db]);
+
+    const getOneExerciseByNameGoalDone = useCallback(async (id: number): Promise<IInfoLogs[]> => {
+        const allRows = await db.getAllAsync<IInfoLogs>(`
+            SELECT userExercises.id, userExercises.name, g.goal, COALESCE(w.done, 0) AS done
+            FROM userExercises
+            JOIN userExercisesGoals g ON g.exercise_id = userExercises.id
+            LEFT JOIN (
+                SELECT exercise_id, SUM(reps_or_value) AS done
+                FROM userWorkouts
+                WHERE date(created_at, 'localtime') = date('now', 'localtime')
+                GROUP BY exercise_id
+            ) w ON w.exercise_id = userExercises.id
+            WHERE userExercises.id = ?
+        `, id);
+
+        return allRows;
+    }, [db]);
+
+    const getAllExercisesByNameActivity = useCallback(async (): Promise<IUserExerciseNameActivity[]> => {
+        const allRows = await db.getAllAsync<{
+            name: string;
+            day: string;
+            doneByDay: number;
+        }>(`
+            SELECT  userExercises.name AS name,
+                    date(userWorkouts.created_at, 'localtime') AS day,
+                    COALESCE(SUM(userWorkouts.reps_or_value), 0) AS doneByDay
+            FROM userExercises
+            LEFT JOIN userWorkouts  ON userWorkouts.exercise_id = userExercises.id
+            GROUP BY userExercises.id, date(userWorkouts.created_at, 'localtime')
+            ORDER BY userExercises.name, userWorkouts.created_at
+        `);
+
+        const result: IUserExerciseNameActivity[] = [];
+
+        for (const row of allRows) {
+            let exercise = result.find(e => e.name === row.name);
+            if (!exercise) {
+                exercise = { name: row.name, activity: [] };
+                result.push(exercise);
+            }
+            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+            if (row.day !== null) {
+                exercise.activity.push({ day: row.day, doneByDay: row.doneByDay });
+            }
+        }
+
+        return result;
+    }, [db]);
+
+    const getOneExercisesByIdActivity = useCallback(async (id: number): Promise<IUserExerciseNameActivity[]> => {
+        const allRows = await db.getAllAsync<{ name: string; day: string; doneByDay: number }>(`
+            SELECT  userExercises.name AS name,
+                    date(userWorkouts.created_at, 'localtime') AS day,
+                    COALESCE(SUM(userWorkouts.reps_or_value), 0) AS doneByDay
+            FROM userExercises
+            LEFT JOIN userWorkouts  ON userWorkouts.exercise_id = userExercises.id
+            WHERE userExercises.id = ?
+            GROUP BY userExercises.id, date(userWorkouts.created_at, 'localtime')
+            ORDER BY userExercises.name, userWorkouts.created_at
+        `, id);
+
+        const result: IUserExerciseNameActivity[] = [];
+
+        for (const row of allRows) {
+            let exercise = result.find(e => e.name === row.name);
+            if (!exercise) {
+                exercise = { name: row.name, activity: [] };
+                result.push(exercise);
+            }
+            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+            if (row.day !== null) {
+                exercise.activity.push({ day: row.day, doneByDay: row.doneByDay });
+            }
+        }
+
+        return result;
+    }, [db]);
+
+    const getOneExercisesByNameActivity = useCallback(async (name: string): Promise<IUserExerciseNameActivity[]> => {
+        const allRows = await db.getAllAsync<{ name: string; day: string; doneByDay: number }>(`
+            SELECT  userExercises.name AS name,
+                    date(userWorkouts.created_at, 'localtime') AS day,
+                    COALESCE(SUM(userWorkouts.reps_or_value), 0) AS doneByDay
+            FROM userExercises
+            LEFT JOIN userWorkouts  ON userWorkouts.exercise_id = userExercises.id
+            WHERE userExercises.name = ?
+            GROUP BY userExercises.id, date(userWorkouts.created_at, 'localtime')
+            ORDER BY userExercises.name, userWorkouts.created_at
+        `, name);
+
+        const result: IUserExerciseNameActivity[] = [];
+
+        for (const row of allRows) {
+            let exercise = result.find(e => e.name === row.name);
+            if (!exercise) {
+                exercise = { name: row.name, activity: [] };
+                result.push(exercise);
+            }
+            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+            if (row.day !== null) {
+                exercise.activity.push({ day: row.day, doneByDay: row.doneByDay });
+            }
+        }
+
+        return result;
+    }, [db]);
+
+    const getActivityWeight = useCallback(async (): Promise<IUserExerciseNameActivity[]> => {
+        const allRows = await db.getAllAsync<{ name: string; day: string; doneByDay: number }>(`
+            SELECT name, day, doneByDay
+            FROM (
+                SELECT
+                    userExercises.name                         AS name,
+                    date(userWorkouts.created_at, 'localtime') AS day,
+                    userWorkouts.reps_or_value                 AS doneByDay,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY 
+                            userExercises.id, 
+                            date(userWorkouts.created_at, 'localtime')
+                        ORDER BY 
+                            userWorkouts.created_at DESC
+                    ) AS rn
+                FROM userExercises
+                LEFT JOIN userWorkouts ON userWorkouts.exercise_id = userExercises.id
+                WHERE userExercises.name = 'weight'
+            )
+            WHERE rn = 1
+            ORDER BY day DESC;
+        `);
+
+        const result: IUserExerciseNameActivity[] = [];
+
+        for (const row of allRows) {
+            let exercise = result.find(e => e.name === row.name);
+            if (!exercise) {
+                exercise = { name: row.name, activity: [] };
+                result.push(exercise);
+            }
+            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+            if (row.day !== null) {
+                exercise.activity.push({ day: row.day, doneByDay: row.doneByDay });
+            }
+        }
+
+        return result;
+    }, [db]);
+
+    const getByDayUserInfo = useCallback(async (): Promise<IUserWorkout[]> => {
+        const currentDay = new Date();
+        const start = new Date(currentDay);
+        start.setHours(0, 0, 0, 0);
+        const end = new Date(start);
+        end.setDate(end.getDate() + 1);
+
+        const toSqlite = (d: Date): string => d.toISOString().replace("T", " ").slice(0, 19);
+
+        const allRows = await db.getAllAsync<IUserWorkout>(`SELECT * FROM userWorkouts WHERE created_at >= ? AND created_at < ?;`, [toSqlite(start), toSqlite(end)]);
+        return allRows;
+    }, [db]);
+
+    const getAlluserInfoGoals = useCallback(async (): Promise<IUserInfoGoals[]> => {
+        const allRows = await db.getAllAsync<IUserInfoGoals>("SELECT * FROM userExercisesGoals;");
+        return allRows;
+    }, [db]);
+
+    const getAllActivityDays = useCallback(async (): Promise<IDays[]> => {
+        const allRows = await db.getAllAsync<IDays>(`
+            SELECT date(created_at, 'localtime') AS day
+            FROM userWorkouts
+            GROUP BY date(created_at, 'localtime')
+        `);
+        return allRows;
+    }, [db]);
+
+    const getAllActivityDaysByExerciseId = useCallback(async (id: number): Promise<IDaysActivity[]> => {
+        const allRows = await db.getAllAsync<IDaysActivity>(`
+            SELECT userWorkouts.created_at AS day, userWorkouts.id, userWorkouts.reps_or_value AS done
+            FROM userWorkouts
+            JOIN userExercises ON userExercises.id = userWorkouts.exercise_id AND userExercises.id = ?
+            ORDER BY userWorkouts.created_at DESC
+        `, id);
+        return allRows;
+    }, [db]);
+
+    const deleteOneActivityDayByExerciseId = useCallback(async (id: number): Promise<void> => {
+        await db.runAsync(`
+            DELETE FROM userWorkouts WHERE id = ?
+        `, id);
+    }, [db]);
+
+    const deleteLastActivityById = async (id: number): Promise<void> => {
+        await db.runAsync(`
+            DELETE FROM userWorkouts
+            WHERE id = (
+                SELECT id
+                FROM userWorkouts
+                WHERE date(created_at, 'localtime') = date('now', 'localtime')
+                AND exercise_id = ?
+                ORDER BY created_at DESC, id DESC
+                LIMIT 1
+            );
+        `, id);
+        console.log("Last activity deleted successfully.");
+    };
+
+    const deleteExercise = async (id: number): Promise<void> => {
+        await db.runAsync(`
+            DELETE FROM userExercises
+            WHERE id = ?
+        `, id);
+        console.log("Exercise deleted successfully.");
+    };
+
+    return {
+        db,
+        addDataHeight,
+        addDataWeight,
+        addExercise,
+        addExerciseByDay,
+        addExerciseAndGoal,
+        changeGoals,
+        getAllDataDefault,
+        getAllWorkouts,
+        getAlluserInfoGoals,
+        getAllExercises,
+        getByDayUserInfo,
+        getALLExercisesByNameGoalDone,
+        getOneExerciseByNameGoalDone,
+        getAllExercisesByNameActivity,
+        getAllActivityDays,
+        getOneExercisesByIdActivity,
+        getOneExercisesByNameActivity,
+        getActivityWeight,
+        getAllActivityDaysByExerciseId,
+        deleteOneActivityDayByExerciseId,
+        deleteLastActivityById,
+        deleteExercise,
+    };
+};
+
+export default useDatabase;
