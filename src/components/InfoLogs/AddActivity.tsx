@@ -132,6 +132,7 @@ const AddActivity = (): ReactElement => {
                             <TextInput
                                 style={styles.input}
                                 placeholder="Activity"
+                                placeholderTextColor="#373737"
                                 onBlur={onBlur}
                                 onChangeText={onChange}
                                 value={value}
@@ -201,10 +202,12 @@ const styles = StyleSheet.create({
     },
     infoContainer: {
         marginBottom: 10,
+        marginTop: 10,
         padding: 10,
         borderWidth: theme.borders.borderWidth,
         borderRadius: theme.borders.borderRadius,
         borderColor: theme.borders.borderColor,
+        backgroundColor: theme.colors.BoxBackground,
     },
     dateButton: {
         borderWidth: theme.borders.borderWidth,
@@ -245,6 +248,7 @@ const styles = StyleSheet.create({
     activityBox: {
         flex: 1,
         justifyContent: "center",
+        marginBottom: 50,
     },
     inputContainer: {
         flexDirection: "row",
@@ -256,13 +260,14 @@ const styles = StyleSheet.create({
         borderWidth: theme.borders.borderWidth,
         borderColor: theme.borders.borderColor,
         borderRadius: theme.borders.borderRadius,
-        padding: 17,
+        padding: 15,
         fontSize: 15,
+        backgroundColor: theme.colors.BoxBackground,
     },
     button: {
         flex: 7,
         backgroundColor: "#5B5BD6",
-        padding: 17,
+        padding: 15,
         borderRadius: theme.borders.borderRadius,
         alignItems: "center",
         justifyContent: "center",

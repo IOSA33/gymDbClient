@@ -79,6 +79,7 @@ const OneSetting = (): ReactElement => {
                         <TextInput
                             style={styles.input}
                             placeholder="Set new value"
+                            placeholderTextColor="#373737"
                             onBlur={onBlur}
                             autoCapitalize="none"
                             autoCorrect={false}
@@ -107,6 +108,7 @@ const styles = StyleSheet.create({
         borderRadius: theme.borders.borderRadius,
         padding: 15,
         marginTop: 8,
+        backgroundColor: theme.colors.BoxBackground,
     },
     error: {
         color: "red",

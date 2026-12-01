@@ -51,6 +51,7 @@ const AddNewActivity = (): ReactElement => {
                         <TextInput
                             style={styles.input}
                             placeholder="What name it should be?"
+                            placeholderTextColor="#373737"
                             onBlur={onBlur}
                             autoCapitalize="none"
                             autoCorrect={false}
@@ -70,6 +71,7 @@ const AddNewActivity = (): ReactElement => {
                             <TextInput
                                 style={styles.input}
                                 placeholder="Set a goal for a Day"
+                                placeholderTextColor="#373737"
                                 onBlur={onBlur}
                                 onChangeText={onChange}
                                 value={value}
@@ -111,6 +113,7 @@ const styles = StyleSheet.create({
         borderRadius: theme.borders.borderRadius,
         padding: 15,
         marginTop: 8,
+        backgroundColor: theme.colors.BoxBackground,
     },
     header: {
         flexDirection: "row",

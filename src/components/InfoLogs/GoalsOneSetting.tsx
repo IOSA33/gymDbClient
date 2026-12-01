@@ -63,7 +63,7 @@ const GoalsOneSetting = (): ReactElement => {
                             {stateFromAddActivity.change}
                         </Text>
                     </Text>
-                    <Text>
+                    <Text style={{ marginBottom: 10 }}>
                         Current goal is:
                         <Text fontWeight="bold">
                             {" "}
@@ -81,6 +81,7 @@ const GoalsOneSetting = (): ReactElement => {
                         <TextInput
                             style={styles.input}
                             placeholder="Set new value"
+                            placeholderTextColor="#373737"
                             onBlur={onBlur}
                             autoCapitalize="none"
                             autoCorrect={false}
@@ -108,6 +109,7 @@ const styles = StyleSheet.create({
         borderColor: theme.borders.borderColor,
         borderRadius: theme.borders.borderRadius,
         padding: 15,
+        backgroundColor: theme.colors.BoxBackground,
     },
     error: {
         color: "red",

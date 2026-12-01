@@ -65,7 +65,7 @@ const OnePageInfo = (): ReactElement => {
     const onDelete = (): void => {
         Alert.alert(
             "Delete Exercise",
-            "If you delete exercise All data will disappear!",
+            "If you delete, exercises data will disappear!",
             [
                 {
                     text: "Cancel",
@@ -179,7 +179,7 @@ const OnePageInfo = (): ReactElement => {
                             onPress={() => { setSure(!sure); }}
                         >
 
-                            {!sure && <Text color="white">Delete exercise and all Data?</Text>}
+                            {!sure && <Text color="white">Delete exercise and exercises data?</Text>}
                             {sure && <Text color="white">Cancel</Text>}
                         </Pressable>
 
