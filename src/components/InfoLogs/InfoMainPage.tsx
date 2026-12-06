@@ -26,19 +26,31 @@ const InfoMainPage = (): ReactElement => {
             <ScrollView showsVerticalScrollIndicator={false}>
                 {info.map((i) => {
                     return (
-                        <Link to="/onepageinfo" state={{ id: i.id }} style={styles.box} key={i.id} underlayColor={theme.colors.WhiteBoxPressed}>
-                            <View>
-                                <Text fontSize="subheading" fontWeight="bold">{i.name}</Text>
-                                <Text>
-                                    Your goal is:
-                                    {" "}
-                                    {i.goal}
-                                </Text>
-                                <Text>
-                                    You have done:
-                                    {" "}
-                                    {i.done}
-                                </Text>
+                        <Link
+                            to="/onepageinfo"
+                            state={{ id: i.id }}
+                            style={[styles.box, {
+                                borderColor: i.done >= i.goal ? "#24ad1c" : theme.borders.borderColor,
+                                borderWidth: i.done >= i.goal ? 1 : theme.borders.borderWidth,
+                            }]}
+                            key={i.id}
+                            underlayColor={theme.colors.WhiteBoxPressed}
+                        >
+                            <View style={{ flexDirection: "row" }}>
+                                <View>
+                                    <Text fontSize="subheading" fontWeight="bold">{i.name}</Text>
+                                    <Text>
+                                        Your goal is:
+                                        {" "}
+                                        {i.goal}
+                                    </Text>
+                                    <Text>
+                                        You have done:
+                                        {" "}
+                                        {i.done}
+                                    </Text>
+                                </View>
+                                {i.done >= i.goal ? <Text style={{ marginLeft: "auto", color: "#0eb005" }} fontWeight="bold">Great Job!</Text> : ""}
                             </View>
                         </Link>
                     );
@@ -60,12 +72,11 @@ const styles = StyleSheet.create({
         flexDirection: "column",
     },
     box: {
-        borderWidth: theme.borders.borderWidth,
         borderColor: theme.borders.borderColor,
         borderRadius: theme.borders.borderRadius,
+        backgroundColor: theme.colors.BoxBackground,
         padding: 20,
         marginTop: 10,
-        backgroundColor: theme.colors.BoxBackground,
     },
     addButton: {
         position: "absolute",
@@ -78,7 +89,7 @@ const styles = StyleSheet.create({
         borderRadius: theme.borders.borderRadius,
         borderColor: theme.borders.borderColor,
         borderWidth: theme.borders.borderWidth,
-        backgroundColor: theme.colors.MainButtonBackgroundPressed,
+        backgroundColor: theme.colors.MainButtonBackground,
     },
 });
 
