@@ -30,8 +30,8 @@ const InfoMainPage = (): ReactElement => {
                             to="/onepageinfo"
                             state={{ id: i.id }}
                             style={[styles.box, {
-                                borderColor: i.done >= i.goal ? "#24ad1c" : theme.borders.borderColor,
-                                borderWidth: i.done >= i.goal ? 1 : theme.borders.borderWidth,
+                                borderColor: i.done >= i.goal ? "blue" : theme.borders.borderColor,
+                                borderWidth: i.done >= i.goal ? 1.1 : theme.borders.borderWidth,
                             }]}
                             key={i.id}
                             underlayColor={theme.colors.WhiteBoxPressed}
@@ -50,7 +50,7 @@ const InfoMainPage = (): ReactElement => {
                                         {i.done}
                                     </Text>
                                 </View>
-                                {i.done >= i.goal ? <Text style={{ marginLeft: "auto", color: "#0eb005" }} fontWeight="bold">Great Job!</Text> : ""}
+                                {i.done >= i.goal ? <Text style={{ marginLeft: "auto", color: "blue" }} fontWeight="bold">Great Job!</Text> : ""}
                             </View>
                         </Link>
                     );
