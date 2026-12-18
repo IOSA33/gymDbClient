@@ -8,7 +8,7 @@ import Main from "./src/components/Main/Main";
 const App = (): ReactElement => {
     return (
         <SafeAreaProvider>
-            <StatusBar style="dark" />
+            <StatusBar style="auto" />
 
             <NativeRouter>
                 <Main />

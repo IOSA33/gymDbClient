@@ -41,17 +41,17 @@ const Profile = (): ReactElement => {
 
     return (
         <View style={styles.seperateViews}>
-            <ScrollView contentContainerStyle={{ paddingBottom: 80 + 16 * 2 }} showsVerticalScrollIndicator={false}>
+            <ScrollView contentContainerStyle={{ paddingBottom: 200 }} showsVerticalScrollIndicator={false}>
                 <View>
                     <View style={styles.header}>
                         <Text style={styles.title}>Profile</Text>
                         <Link to="/settings" style={styles.settingsButton} underlayColor={theme.colors.AppBarBackgroundPressed}><Text color="blue">Settings</Text></Link>
                     </View>
 
-                    <Text color="gray" fontWeight="bold" fontSize="subheading" style={{ margin: 10, marginBottom: 20, marginTop: 15 }}>Basic Information</Text>
+                    <Text color="gray" fontWeight="bold" fontSize="subheading" style={{ margin: 10, marginBottom: 20, marginTop: 10 }}>Basic Information</Text>
 
                     <View style={styles.basicInformationContainer}>
-                        <Text style={{ margin: 2, fontSize: 15 }}>
+                        <Text style={{ margin: 5, fontSize: 15 }}>
                             Height:
                             {" "}
                             {info[0]?.height ?? 0}
@@ -59,7 +59,7 @@ const Profile = (): ReactElement => {
                             cm
                         </Text>
 
-                        <View style={{ flexDirection: "row", margin: 2 }}>
+                        <Pressable style={{ flexDirection: "row", margin: 5 }} onPress={() => { setShowWeightGraph(!showWeightGraph); }}>
                             <Text style={{ fontSize: 15 }}>
                                 Weight:
                                 {" "}
@@ -68,15 +68,16 @@ const Profile = (): ReactElement => {
                                 kg
                             </Text>
 
-                            <Pressable style={{ marginLeft: "auto" }} onPress={() => { setShowWeightGraph(!showWeightGraph); }}>
+                            <View style={{ marginLeft: "auto" }}>
                                 {!showWeightGraph && <Text fontWeight="bold">Show Graph</Text>}
                                 {showWeightGraph && <Text fontWeight="bold">Close</Text> }
-                            </Pressable>
-                        </View>
+                            </View>
+                        </Pressable>
+
                         {showWeightGraph
                             && <Grapth data={dataForGraph[0]?.activity.map((j) => { return { x: new Date(j.day).getTime(), y: j.doneByDay }; }) ?? []} />}
 
-                        <Text style={{ margin: 2, fontSize: 15 }}>
+                        <Text style={{ margin: 5, fontSize: 15 }}>
                             BMI:
                             {" "}
                             {calculateBmi}
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
     },
     addActivityButton: {
         flex: 1,
-        borderRadius: 40,
+        borderRadius: theme.borders.borderRadiusMax,
         borderWidth: theme.borders.borderWidth,
         position: "absolute",
         bottom: 10,
@@ -136,7 +137,7 @@ const styles = StyleSheet.create({
         borderWidth: theme.borders.borderWidth,
         backgroundColor: theme.colors.AppBarBackground,
         borderColor: theme.borders.borderColor,
-        borderRadius: 40,
+        borderRadius: theme.borders.borderRadiusMax,
         alignItems: "center",
         justifyContent: "center",
         padding: 11,
@@ -147,6 +148,7 @@ const styles = StyleSheet.create({
         borderWidth: theme.borders.borderWidth,
         borderColor: theme.borders.borderColor,
         padding: 5,
+        paddingLeft: 10,
         borderRadius: theme.borders.borderRadius,
         backgroundColor: theme.colors.BoxBackground,
     },

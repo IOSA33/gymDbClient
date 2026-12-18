@@ -37,13 +37,13 @@ const InfoMainPage = (): ReactElement => {
                         >
                             <View style={{ flexDirection: "row" }}>
                                 <View>
-                                    <Text fontSize="subheading" fontWeight="bold" style={{ color: i.done >= i.goal ? "#2563EB" : "" }}>{i.name}</Text>
-                                    <Text>
+                                    <Text fontSize="subheading" fontWeight="bold" style={{ color: i.done >= i.goal ? "#2563EB" : "", margin: 5 }}>{i.name}</Text>
+                                    <Text style={{ margin: 2 }}>
                                         Daily goal is:
                                         {" "}
                                         {i.goal}
                                     </Text>
-                                    <Text>
+                                    <Text style={{ margin: 2 }}>
                                         You have done:
                                         {" "}
                                         {i.done}
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
         borderRadius: theme.borders.borderRadius,
         backgroundColor: theme.colors.BoxBackground,
         borderWidth: theme.borders.borderWidth,
-        padding: 20,
+        padding: 10,
         marginTop: 10,
     },
     addButton: {
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
         paddingRight: 20,
         paddingTop: 10,
         paddingBottom: 10,
-        borderRadius: 40,
+        borderRadius: theme.borders.borderRadiusMax,
         borderColor: theme.borders.borderColor,
         borderWidth: theme.borders.borderWidth,
         backgroundColor: theme.colors.MainButtonBackground,

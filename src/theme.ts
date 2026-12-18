@@ -40,6 +40,7 @@ const theme = {
         borderRadius: 8,
         borderWidth: 0.7,
         borderColor: "grey",
+        borderRadiusMax: 40,
     },
 };
 

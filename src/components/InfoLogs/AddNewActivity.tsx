@@ -1,4 +1,4 @@
-import { type ReactElement, useState } from "react";
+import { type ReactElement, useEffect, useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { Link, useNavigate } from "react-router-native";
 import { useForm, Controller, type SubmitHandler } from "react-hook-form";
@@ -11,7 +11,7 @@ import { type FormInputNewActivity, type FormOutputNewActivity } from "../../int
 import useDatabase from "../../hooks/useDatabase";
 
 const AddNewActivity = (): ReactElement => {
-    const { control, handleSubmit, formState: { errors } } = useForm<FormInputNewActivity, unknown, FormOutputNewActivity>({
+    const { control, handleSubmit, formState: { errors }, clearErrors } = useForm<FormInputNewActivity, unknown, FormOutputNewActivity>({
         defaultValues: {
             name: "",
             goal: "",
@@ -22,6 +22,18 @@ const AddNewActivity = (): ReactElement => {
     const navigate = useNavigate();
     const { addExerciseAndGoal } = useDatabase();
 
+    useEffect(() => {
+        if (Object.keys(errors).length === 0) return;
+
+        const timer = setTimeout(() => {
+            clearErrors();
+        }, 4000);
+
+        return (): void => {
+            clearTimeout(timer);
+        };
+    }, [errors, clearErrors]);
+
     const onSubmit: SubmitHandler<FormOutputNewActivity> = async (data) => {
         await addExerciseAndGoal(data.name, data.goal);
         navigate("/infomainpage");
@@ -29,20 +41,16 @@ const AddNewActivity = (): ReactElement => {
 
     return (
         <View style={styles.container}>
-            <View style={styles.header}>
-                <View>
-                    <Text style={{ padding: 10, fontSize: 25, fontWeight: "bold" }}>Add New Activity</Text>
-                </View>
-
+            <View style={styles.buttons}>
+                <Link to="/infomainpage" style={styles.back} underlayColor={theme.colors.CancelButtonPressed}>
+                    <Text color="white">Cancel</Text>
+                </Link>
             </View>
-
-            <Link to="/infomainpage" style={styles.back} underlayColor={theme.colors.CancelButtonPressed}>
-                <Text color="white">Cancel</Text>
-            </Link>
 
             <View style={styles.activityBox}>
                 <Text fontWeight="bold" fontSize="subheading" style={styles.subheadingText}>What Activity do you want to add?</Text>
 
+                {errors.name && <Text style={[styles.error, { marginVertical: 4 }]}>{errors.name.message}</Text>}
                 <Controller
                     control={control}
                     name="name"
@@ -60,27 +68,24 @@ const AddNewActivity = (): ReactElement => {
                         />
                     )}
                 />
-                {errors.name && <Text style={styles.error}>{errors.name.message}</Text>}
 
-                <View style={{ marginTop: 5 }}>
-                    <Controller
-                        control={control}
-                        name="goal"
-                        rules={{ required: true }}
-                        render={({ field: { onChange, onBlur, value } }) => (
-                            <TextInput
-                                style={styles.input}
-                                placeholder="Set a goal for a Day"
-                                placeholderTextColor="#373737"
-                                onBlur={onBlur}
-                                onChangeText={onChange}
-                                value={value}
-                                keyboardType="decimal-pad"
-                            />
-                        )}
-                    />
-                    {errors.goal && <Text style={styles.error}>{errors.goal.message}</Text>}
-                </View>
+                {errors.goal && <Text style={[styles.error, { marginVertical: 4 }]}>{errors.goal.message}</Text>}
+                <Controller
+                    control={control}
+                    name="goal"
+                    rules={{ required: true }}
+                    render={({ field: { onChange, onBlur, value } }) => (
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Set a goal for a Day"
+                            placeholderTextColor="#373737"
+                            onBlur={onBlur}
+                            onChangeText={onChange}
+                            value={value}
+                            keyboardType="decimal-pad"
+                        />
+                    )}
+                />
 
                 <Pressable
                     style={[styles.button, buttonPressed && styles.pressedButton, !buttonPressed && styles.unPressedButton]}
@@ -89,7 +94,7 @@ const AddNewActivity = (): ReactElement => {
                     onPressOut={() => { setButtonPressed(false); }}
                 >
 
-                    <Text color="white" fontWeight="bold">Sent</Text>
+                    <Text color="white" fontWeight="bold">Add new</Text>
                 </Pressable>
             </View>
         </View>
@@ -102,7 +107,7 @@ const styles = StyleSheet.create({
         justifyContent: "center",
     },
     subheadingText: {
-        marginBottom: 7,
+        marginBottom: 8,
     },
     error: {
         color: "red",
@@ -115,24 +120,16 @@ const styles = StyleSheet.create({
         marginTop: 8,
         backgroundColor: theme.colors.BoxBackground,
     },
-    header: {
-        flexDirection: "row",
-        justifyContent: "center",
-        alignItems: "center",
-        borderWidth: theme.borders.borderWidth,
-        borderColor: theme.borders.borderColor,
-        borderRadius: theme.borders.borderRadius,
-        padding: 5,
-    },
     back: {
         marginTop: 10,
         padding: 15,
-        width: 80,
-        alignItems: "center",
         borderWidth: theme.borders.borderWidth,
         borderColor: theme.borders.borderColor,
         borderRadius: theme.borders.borderRadius,
         backgroundColor: theme.colors.CancelButton,
+    },
+    buttons: {
+        flexDirection: "row",
     },
     pressedButton: {
         backgroundColor: "#920f64",
@@ -150,7 +147,7 @@ const styles = StyleSheet.create({
         borderColor: theme.borders.borderColor,
         borderRadius: theme.borders.borderRadius,
         alignItems: "center",
-        marginTop: 12,
+        marginTop: 8,
         marginBottom: 5,
     },
 });

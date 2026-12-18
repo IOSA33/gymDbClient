@@ -1,4 +1,4 @@
-import { type ReactElement } from "react";
+import { useEffect, type ReactElement } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import Text from "../Tools/Text";
 import { Link, useLocation, useNavigate } from "react-router-native";
@@ -19,7 +19,7 @@ type FormInput = z.input<typeof IChangeValue>;
 type FormOutput = z.output<typeof IChangeValue>;
 
 const OneSetting = (): ReactElement => {
-    const { control, handleSubmit, formState: { errors } } = useForm<FormInput, unknown, FormOutput>({
+    const { control, handleSubmit, formState: { errors }, clearErrors } = useForm<FormInput, unknown, FormOutput>({
         defaultValues: {
             newValue: "",
         },
@@ -29,6 +29,18 @@ const OneSetting = (): ReactElement => {
     const location = useLocation();
 
     const { addDataHeight, addDataWeight } = useDatabase();
+
+    useEffect(() => {
+        if (Object.keys(errors).length === 0) return;
+
+        const timer = setTimeout(() => {
+            clearErrors();
+        }, 4000);
+
+        return (): void => {
+            clearTimeout(timer);
+        };
+    }, [errors, clearErrors]);
 
     const stateFromSettings = location.state as ChangeSetting | null;
     if (stateFromSettings === null) {
@@ -50,10 +62,9 @@ const OneSetting = (): ReactElement => {
     return (
         <View style={styles.container}>
             <View style={styles.buttons}>
-                <Link to="/settings" style={[styles.button, { backgroundColor: "#ed3277" }]} underlayColor="#db5888">
+                <Link to="/settings" style={[styles.button, { backgroundColor: theme.colors.CancelButton }]} underlayColor="#db5888">
                     <Text color="white">Cancel</Text>
                 </Link>
-
             </View>
 
             <View style={styles.form}>
@@ -63,14 +74,14 @@ const OneSetting = (): ReactElement => {
                         {" "}
                         <Text fontWeight="bold">{stateFromSettings.change}</Text>
                     </Text>
-                    <Text>
+                    <Text style={{marginTop: 2}}>
                         Current Value:
                         {" "}
                         <Text fontWeight="bold">{stateFromSettings.currentValue}</Text>
                     </Text>
                 </View>
 
-                {errors.newValue && <Text style={styles.error}>{errors.newValue.message}</Text>}
+                {errors.newValue && <Text style={[styles.error, { marginVertical: 4}]}>{errors.newValue.message}</Text>}
                 <Controller
                     control={control}
                     name="newValue"
@@ -127,7 +138,7 @@ const styles = StyleSheet.create({
         padding: 15,
         justifyContent: "center",
         alignItems: "center",
-        marginTop: 10,
+        marginTop: 8,
     },
 });
 

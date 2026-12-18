@@ -63,7 +63,7 @@ const GoalsOneSetting = (): ReactElement => {
                             {stateFromAddActivity.change}
                         </Text>
                     </Text>
-                    <Text style={{ marginBottom: 10 }}>
+                    <Text style={{ marginTop: 2 }}>
                         Current goal is:
                         <Text fontWeight="bold">
                             {" "}
@@ -72,7 +72,7 @@ const GoalsOneSetting = (): ReactElement => {
                     </Text>
                 </View>
 
-                {errors.newValue && <Text style={styles.error}>{errors.newValue.message}</Text>}
+                {errors.newValue && <Text style={[styles.error, { marginVertical: 4 }]}>{errors.newValue.message}</Text>}
                 <Controller
                     control={control}
                     name="newValue"
@@ -108,8 +108,9 @@ const styles = StyleSheet.create({
         borderWidth: theme.borders.borderWidth,
         borderColor: theme.borders.borderColor,
         borderRadius: theme.borders.borderRadius,
-        padding: 15,
         backgroundColor: theme.colors.BoxBackground,
+        padding: 15,
+        marginTop: 8,
     },
     error: {
         color: "red",
@@ -129,7 +130,7 @@ const styles = StyleSheet.create({
         padding: 15,
         justifyContent: "center",
         alignItems: "center",
-        marginTop: 6,
+        marginTop: 8,
     },
 });
 

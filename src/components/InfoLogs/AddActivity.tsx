@@ -71,7 +71,6 @@ const AddActivity = (): ReactElement => {
 
     return (
         <View style={styles.container}>
-            <Text style={{ fontSize: 25, fontWeight: "bold" }}>Add Activity</Text>
             <View style={styles.infoContainer}>
                 <View>
                     <Text fontWeight="bold" style={{ fontSize: 19 }}>
@@ -152,7 +151,7 @@ const AddActivity = (): ReactElement => {
                             void handleSubmit(onSubmit)();
                         }}
                     >
-                        <Text color="white">Submit</Text>
+                        <Text color="white">Add activity</Text>
                     </Pressable>
                 </View>
 
@@ -198,7 +197,6 @@ const AddActivity = (): ReactElement => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        padding: 10,
     },
     infoContainer: {
         marginBottom: 10,
@@ -221,7 +219,7 @@ const styles = StyleSheet.create({
         flex: 2,
         backgroundColor: theme.colors.CancelButton,
         padding: 12,
-        borderRadius: theme.borders.borderRadius,
+        borderRadius: theme.borders.borderRadiusMax,
         borderWidth: 1,
         borderColor: theme.borders.borderColor,
         alignItems: "center",
@@ -241,7 +239,7 @@ const styles = StyleSheet.create({
         padding: 13,
         paddingHorizontal: 19,
         backgroundColor: "#5B5BD6",
-        borderRadius: theme.borders.borderRadius,
+        borderRadius: theme.borders.borderRadiusMax,
         borderWidth: theme.borders.borderWidth,
         borderColor: theme.borders.borderColor,
     },
