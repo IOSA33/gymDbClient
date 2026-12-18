@@ -30,14 +30,14 @@ const InfoMainPage = (): ReactElement => {
                             to="/onepageinfo"
                             state={{ id: i.id }}
                             style={[styles.box, {
-                                borderColor: i.done >= i.goal ? "#2563EB" : theme.borders.borderColor,
+                                borderColor: i.done >= i.goal ? "#6db165ff" : theme.borders.borderColor,
                             }]}
                             key={i.id}
                             underlayColor={theme.colors.WhiteBoxPressed}
                         >
                             <View style={{ flexDirection: "row" }}>
                                 <View>
-                                    <Text fontSize="subheading" fontWeight="bold" style={{ color: i.done >= i.goal ? "#2563EB" : "", margin: 5 }}>{i.name}</Text>
+                                    <Text fontSize="subheading" fontWeight="bold" style={{ color: i.done >= i.goal ? "#78be72ff" : "", margin: 5 }}>{i.name}</Text>
                                     <Text style={{ margin: 2 }}>
                                         Daily goal is:
                                         {" "}

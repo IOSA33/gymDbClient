@@ -57,14 +57,14 @@ const GoalsOneSetting = (): ReactElement => {
             <View style={styles.form}>
                 <View>
                     <Text>
-                        You are Changing:
+                        You are Changing Goals of:
                         <Text fontWeight="bold">
                             {" "}
                             {stateFromAddActivity.change}
                         </Text>
                     </Text>
                     <Text style={{ marginTop: 2 }}>
-                        Current goal is:
+                        Current Goal is:
                         <Text fontWeight="bold">
                             {" "}
                             {stateFromAddActivity.currentValue}

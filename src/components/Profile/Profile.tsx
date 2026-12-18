@@ -45,13 +45,13 @@ const Profile = (): ReactElement => {
                 <View>
                     <View style={styles.header}>
                         <Text style={styles.title}>Profile</Text>
-                        <Link to="/settings" style={styles.settingsButton} underlayColor={theme.colors.AppBarBackgroundPressed}><Text color="blue">Settings</Text></Link>
+                        <Link to="/settings" style={styles.settingsButton} underlayColor={"#a4d0a1ff"}><Text color="white">Settings</Text></Link>
                     </View>
 
                     <Text color="gray" fontWeight="bold" fontSize="subheading" style={{ margin: 10, marginBottom: 20, marginTop: 10 }}>Basic Information</Text>
 
                     <View style={styles.basicInformationContainer}>
-                        <Text style={{ margin: 5, fontSize: 15 }}>
+                        <Text style={{ margin: 3, fontSize: 15 }}>
                             Height:
                             {" "}
                             {info[0]?.height ?? 0}
@@ -59,7 +59,7 @@ const Profile = (): ReactElement => {
                             cm
                         </Text>
 
-                        <Pressable style={{ flexDirection: "row", margin: 5 }} onPress={() => { setShowWeightGraph(!showWeightGraph); }}>
+                        <Pressable style={{ flexDirection: "row", margin: 3 }} onPress={() => { setShowWeightGraph(!showWeightGraph); }}>
                             <Text style={{ fontSize: 15 }}>
                                 Weight:
                                 {" "}
@@ -77,7 +77,7 @@ const Profile = (): ReactElement => {
                         {showWeightGraph
                             && <Grapth data={dataForGraph[0]?.activity.map((j) => { return { x: new Date(j.day).getTime(), y: j.doneByDay }; }) ?? []} />}
 
-                        <Text style={{ margin: 5, fontSize: 15 }}>
+                        <Text style={{ margin: 3, fontSize: 15 }}>
                             BMI:
                             {" "}
                             {calculateBmi}
@@ -101,7 +101,7 @@ const Profile = (): ReactElement => {
 
 const styles = StyleSheet.create({
     title: {
-        fontSize: 25,
+        fontSize: 33,
         fontWeight: "bold",
     },
     buttonBoxNotMargin: {
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     },
     settingsButton: {
         borderWidth: theme.borders.borderWidth,
-        backgroundColor: theme.colors.AppBarBackground,
+        backgroundColor: "#87d383ff",
         borderColor: theme.borders.borderColor,
         borderRadius: theme.borders.borderRadiusMax,
         alignItems: "center",
