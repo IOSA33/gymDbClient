@@ -36,7 +36,7 @@ const Main = (): ReactElement => {
                                 <Route
                                     path="/loginfo"
                                     element={(
-                                        <Animated.View key="loginfo" entering={FadeIn.duration(200)} exiting={FadeOutDown.duration(140)} style={{ flex: 1, paddingBottom: insets.bottom + 30 }}>
+                                        <Animated.View key="loginfo" entering={FadeIn.duration(200)} exiting={FadeOutDown.duration(140)} style={{ flex: 1, paddingBottom: insets.bottom }}>
                                             <LogInfo />
                                         </Animated.View>
                                     )}

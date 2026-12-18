@@ -19,7 +19,10 @@ const styles = StyleSheet.create({
         color: theme.colors.appBarText,
     },
     blue: {
-        color: theme.colors.appBarTextBlue,
+        color: theme.colors.MainButtonBackground,
+    },
+    gray: {
+        color: "#525252",
     },
     fontSizeSubheading: {
         fontSize: theme.fontSizes.subheading,
@@ -30,7 +33,7 @@ const styles = StyleSheet.create({
 });
 
 interface IProps extends TextProps {
-    color?: "textSecondary" | "primary" | "white" | "blue";
+    color?: "textSecondary" | "primary" | "white" | "blue" | "gray";
     fontSize?: "subheading";
     fontWeight?: "bold";
 };
@@ -42,6 +45,7 @@ const Text = ({ color, fontSize, fontWeight, style, ...props }: IProps): ReactEl
         color === "primary" && styles.colorPrimary,
         color === "white" && styles.white,
         color === "blue" && styles.blue,
+        color === "gray" && styles.gray,
         fontSize === "subheading" && styles.fontSizeSubheading,
         fontWeight === "bold" && styles.fontWeightBold,
         style,

@@ -6,8 +6,8 @@ import { type IUserExerciseNameActivity, type IDefaultData } from "../../interfa
 import Text from "../Tools/Text";
 import theme from "../../theme";
 import useDatabase from "../../hooks/useDatabase";
-import ActivityMap from "../Tools/ActivityMap";
 import Grapth from "../Tools/Graph";
+import ActivityMapNew from "../Tools/ActivityMapNew";
 
 const Profile = (): ReactElement => {
     const { getAllDataDefault, getActivityWeight } = useDatabase();
@@ -47,14 +47,14 @@ const Profile = (): ReactElement => {
                 </Text>
             </View>
 
-            <ScrollView contentContainerStyle={{ paddingBottom: 56 + 16 * 2 }} showsVerticalScrollIndicator={false}>
+            <ScrollView contentContainerStyle={{ paddingBottom: 80 + 16 * 2 }} showsVerticalScrollIndicator={false}>
                 <View>
                     <View style={styles.header}>
                         <Text style={styles.title}>Profile</Text>
-                        <Link to="/settings" style={styles.settingsButton} underlayColor={theme.colors.AppBarBackgroundPressed}><Text style={{ color: "blue" }}>Settings</Text></Link>
+                        <Link to="/settings" style={styles.settingsButton} underlayColor={theme.colors.AppBarBackgroundPressed}><Text color="blue">Settings</Text></Link>
                     </View>
 
-                    <Text fontWeight="bold" fontSize="subheading" style={{ margin: 10 }}>Basic Information</Text>
+                    <Text color="gray" fontWeight="bold" fontSize="subheading" style={{ margin: 10 }}>Basic Information</Text>
 
                     <View style={styles.basicInformationContainer}>
                         <Text style={{ margin: 2, fontSize: 15 }}>
@@ -89,10 +89,10 @@ const Profile = (): ReactElement => {
                         </Text>
                     </View>
 
-                    <Text fontWeight="bold" fontSize="subheading" style={{ margin: 10, marginTop: 15 }}>Look Activity</Text>
-
-                    <View style={{ borderWidth: theme.borders.borderWidth, borderColor: theme.borders.borderColor, padding: 5, borderRadius: theme.borders.borderRadius, backgroundColor: theme.colors.BoxBackground }}>
-                        <ActivityMap />
+                    <Text color="gray" fontWeight="bold" fontSize="subheading" style={{ margin: 10, marginTop: 15 }}>Look Activity</Text>
+                    
+                    <View style={{}}>
+                        <ActivityMapNew />
                     </View>
                 </View>
             </ScrollView>
@@ -142,10 +142,11 @@ const styles = StyleSheet.create({
         borderWidth: theme.borders.borderWidth,
         backgroundColor: theme.colors.AppBarBackground,
         borderColor: theme.borders.borderColor,
-        borderRadius: theme.borders.borderRadius,
+        borderRadius: 40,
         alignItems: "center",
         justifyContent: "center",
         padding: 11,
+        paddingHorizontal: 13,
         marginLeft: "auto",
     },
     basicInformationContainer: {

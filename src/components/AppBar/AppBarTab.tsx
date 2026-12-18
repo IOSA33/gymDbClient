@@ -7,11 +7,11 @@ import Text from "../Tools/Text";
 
 const styles = StyleSheet.create({
     tab: {
-        padding: 10,
+        padding: 8,
         paddingHorizontal: "15%",
         justifyContent: "center",
         borderRadius: theme.borders.borderRadius,
-        marginVertical: 8,
+        marginVertical: 5,
     },
     text: {
         color: "blue",

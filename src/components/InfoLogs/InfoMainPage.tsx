@@ -30,17 +30,16 @@ const InfoMainPage = (): ReactElement => {
                             to="/onepageinfo"
                             state={{ id: i.id }}
                             style={[styles.box, {
-                                borderColor: i.done >= i.goal ? "blue" : theme.borders.borderColor,
-                                borderWidth: i.done >= i.goal ? 1.1 : theme.borders.borderWidth,
+                                borderColor: i.done >= i.goal ? "#2563EB" : theme.borders.borderColor,
                             }]}
                             key={i.id}
                             underlayColor={theme.colors.WhiteBoxPressed}
                         >
                             <View style={{ flexDirection: "row" }}>
                                 <View>
-                                    <Text fontSize="subheading" fontWeight="bold">{i.name}</Text>
+                                    <Text fontSize="subheading" fontWeight="bold" style={{ color: i.done >= i.goal ? "#2563EB" : "" }}>{i.name}</Text>
                                     <Text>
-                                        Your goal is:
+                                        Daily goal is:
                                         {" "}
                                         {i.goal}
                                     </Text>
@@ -50,7 +49,7 @@ const InfoMainPage = (): ReactElement => {
                                         {i.done}
                                     </Text>
                                 </View>
-                                {i.done >= i.goal ? <Text style={{ marginLeft: "auto", color: "blue" }} fontWeight="bold">Great Job!</Text> : ""}
+                                {/* {i.done >= i.goal ? <Text style={{ marginLeft: "auto", color: "#2563EB" }} fontWeight="bold">Great Job!</Text> : ""} */}
                             </View>
                         </Link>
                     );
@@ -75,18 +74,19 @@ const styles = StyleSheet.create({
         borderColor: theme.borders.borderColor,
         borderRadius: theme.borders.borderRadius,
         backgroundColor: theme.colors.BoxBackground,
+        borderWidth: theme.borders.borderWidth,
         padding: 20,
         marginTop: 10,
     },
     addButton: {
         position: "absolute",
-        right: 5,
+        right: 0,
         zIndex: 10,
         paddingLeft: 20,
         paddingRight: 20,
         paddingTop: 10,
         paddingBottom: 10,
-        borderRadius: theme.borders.borderRadius,
+        borderRadius: 40,
         borderColor: theme.borders.borderColor,
         borderWidth: theme.borders.borderWidth,
         backgroundColor: theme.colors.MainButtonBackground,
