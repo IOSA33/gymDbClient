@@ -41,12 +41,6 @@ const Profile = (): ReactElement => {
 
     return (
         <View style={styles.seperateViews}>
-            <View style={styles.buttonBoxNotMargin}>
-                <Text color="blue">
-                    Welcome back
-                </Text>
-            </View>
-
             <ScrollView contentContainerStyle={{ paddingBottom: 80 + 16 * 2 }} showsVerticalScrollIndicator={false}>
                 <View>
                     <View style={styles.header}>
@@ -54,7 +48,7 @@ const Profile = (): ReactElement => {
                         <Link to="/settings" style={styles.settingsButton} underlayColor={theme.colors.AppBarBackgroundPressed}><Text color="blue">Settings</Text></Link>
                     </View>
 
-                    <Text color="gray" fontWeight="bold" fontSize="subheading" style={{ margin: 10 }}>Basic Information</Text>
+                    <Text color="gray" fontWeight="bold" fontSize="subheading" style={{ margin: 10, marginBottom: 20, marginTop: 15 }}>Basic Information</Text>
 
                     <View style={styles.basicInformationContainer}>
                         <Text style={{ margin: 2, fontSize: 15 }}>
@@ -89,7 +83,7 @@ const Profile = (): ReactElement => {
                         </Text>
                     </View>
 
-                    <Text color="gray" fontWeight="bold" fontSize="subheading" style={{ margin: 10, marginTop: 15 }}>Look Activity</Text>
+                    <Text color="gray" fontWeight="bold" fontSize="subheading" style={{ margin: 10, marginVertical: 20 }}>Look Activity</Text>
                     
                     <View style={{}}>
                         <ActivityMapNew />
@@ -159,7 +153,6 @@ const styles = StyleSheet.create({
     header: {
         alignItems: "center",
         flexDirection: "row",
-        marginTop: 10,
     },
 });
 

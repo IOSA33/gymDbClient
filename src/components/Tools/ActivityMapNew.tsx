@@ -15,13 +15,13 @@ const ActivityMapNew = (): ReactElement => {
                     [selected]: { selected: true, disableTouchEvent: true },
                 }}
                 theme={{
-                    backgroundColor: '#ffffff',
-                    calendarBackground: '#ffffff',
+                    backgroundColor: theme.colors.BoxBackground,
+                    calendarBackground: theme.colors.BoxBackground,
                     textSectionTitleColor: '#b6c1cd',
                     selectedDayBackgroundColor: '#00adf5',
                     selectedDayTextColor: '#ffffff',
                     todayTextColor: '#00adf5',
-                    dayTextColor: '#2d4150',
+                    dayTextColor: theme.colors.textPrimary,
                     textDisabledColor: '#dd99ee'
                 }}
             />
@@ -38,7 +38,6 @@ const styles = StyleSheet.create({
     calendar: {
         borderRadius: theme.borders.borderRadius,
         overflow: 'hidden',
-        backgroundColor: theme.colors.BoxBackground
     }
 });
 
