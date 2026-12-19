@@ -17,6 +17,8 @@ const InfoMainPage = (): ReactElement => {
             try {
                 const data2 = await getALLExercisesByNameGoalDone();
                 setInfo(data2);
+            } catch (error) {
+                console.error("Failed to load activities", error);
             } finally {
                 setLoading(false);
             }
@@ -33,8 +35,14 @@ const InfoMainPage = (): ReactElement => {
             <Pressable
                 style={{ backgroundColor: theme.colors.MainButtonBackground, padding: 22, borderRadius: theme.borders.borderRadiusMax, marginVertical: 20, alignItems: "center" }}
                 onPress={async () => {
-                    await setDefaultData();
-                    setRefresh(!refresh);
+                    setLoading(true);
+                    try {
+                        await setDefaultData();
+                        setRefresh(!refresh);
+                    } catch (error) {
+                        console.error("Failed to set default data", error);
+                        setLoading(false);
+                    }
                 }}
             >
                 <Text color="white" fontSize="subheading" fontWeight="bold">Set a default data?</Text>

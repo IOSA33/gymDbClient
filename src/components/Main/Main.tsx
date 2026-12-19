@@ -179,19 +179,6 @@ const migrateDb = async (db: SQLiteDatabase): Promise<void> => {
         );
     `);
     console.log("Database: Created or opened successfully.");
-
-    // Creating DEFAULT VALUES
-    await db.execAsync(`
-        INSERT OR IGNORE INTO userExercises (name) 
-        VALUES 
-        ('push-ups'),
-        ('pull-ups'),
-        ('Water consumed today'),
-        ('sit-ups'),
-        ('Went for a run today');
-    `);
-
-    console.log("Database: Inserted values successfully.");
 };
 
 const styles = StyleSheet.create({
