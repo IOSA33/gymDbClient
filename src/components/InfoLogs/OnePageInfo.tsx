@@ -145,16 +145,19 @@ const OnePageInfo = (): ReactElement => {
                 </View>
             </View>
 
+
+            <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+            <Text fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 15, marginTop: 25 }}>Graph of Activity</Text>
+
             <View style={styles.graphBox}>
-                <Text>Graph of Activity</Text>
                 <View style={{ width: "100%" }}>
                     <Grapth data={data[0]?.activity.map((j) => { return { x: new Date(j.day).getTime(), y: j.doneByDay }; }) ?? []} />
                 </View>
             </View>
 
             {open && (
-                <ScrollView style={{ flex: 1, marginTop: 10, padding: 5 }} showsVerticalScrollIndicator={false}>
-                    <Text fontWeight="bold" fontSize="subheading">Actions for Exercise</Text>
+                <View>
+                    <Text fontWeight="bold" fontSize="subheading" style={{margin: 8, marginBottom: 15, marginTop: 25}}>Actions for Exercise</Text>
                     <Text style={{ marginTop: 5, marginBottom: 5 }}>Change actions</Text>
                     <View style={{ flexDirection: "row" }}>
                         <Link to="/onesetting" 
@@ -197,36 +200,36 @@ const OnePageInfo = (): ReactElement => {
                             </Pressable>
                         ) }
                     </View>
-                </ScrollView>
+                </View>
             )}
 
             {!open && openActivity && (
-                <View style={{ flex: 1, marginTop: 20 }}>
-                    <Text fontWeight="bold" fontSize="subheading">Your activity by days</Text>
-                    <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
-                        {workouts.map((i) => {
-                            return (
-                                <View key={i.id} style={styles.activityItemBox}>
-                                    <Text>
-                                        {i.day}
-                                        ,
-                                        {" "}
-                                        {i.done}
-                                    </Text>
-                                    <Pressable
-                                        style={styles.activityItemBoxDelete}
-                                        onPress={() => {
-                                            onDeleteExactId(i.id);
-                                        }}
-                                    >
-                                        <Text color="white">Delete</Text>
-                                    </Pressable>
-                                </View>
-                            );
-                        })}
-                    </ScrollView>
+                <View style={{ flex: 1 }}>
+                    <Text fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 15, marginTop: 25 }}>Your activity by days</Text>
+                    {workouts.map((i) => {
+                        return (
+                            <View key={i.id} style={styles.activityItemBox}>
+                                <Text>
+                                    {i.day}
+                                    ,
+                                    {" "}
+                                    {i.done}
+                                </Text>
+                                <Pressable
+                                    style={styles.activityItemBoxDelete}
+                                    onPress={() => {
+                                        onDeleteExactId(i.id);
+                                    }}
+                                >
+                                    <Text color="white">Delete</Text>
+                                </Pressable>
+                            </View>
+                        );
+                    })}
                 </View>
             )}
+                </ScrollView>
+
         </View>
     );
 };
@@ -295,7 +298,7 @@ const styles = StyleSheet.create({
         borderColor: theme.borders.borderColor,
         borderRadius: theme.borders.borderRadius,
         backgroundColor: theme.colors.BoxBackground,
-        padding: 8,
+        padding: 6,
     },
     activityItemBox: {
         flexDirection: "row",

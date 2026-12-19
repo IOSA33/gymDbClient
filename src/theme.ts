@@ -2,16 +2,16 @@ import { Platform } from "react-native";
 
 const theme = {
     colors: {
-        textPrimary: "#3B3B3B",
-        textSecondary: "#586069",
-        primary: "#0366d6",
+        textPrimary: "#242424",
+        textPrimaryDarkGray: "#3B3B3B",
+        textPrimaryGray: "#525252",
         AppBarBackground: "white",
         AppBarBackgroundPressed: "#a4b2ed",
         MainButtonBackground: "#5a78f2",
         MainButtonBackgroundPressed: "#8a9eed",
         WhiteBoxPressed: "#c3ccf8",
         appBarText: "#ffffff",
-        appBarTextBlue: "blue",
+        appBarTextBlue: "5a78f2",
         AppBackground: "#F4F4FA",
         BoxBackground: "#fafaff",
         ButtonPressed: "#77e0a5",

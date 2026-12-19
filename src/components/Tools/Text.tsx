@@ -4,25 +4,22 @@ import { type ReactElement } from "react";
 
 const styles = StyleSheet.create({
     text: {
-        color: theme.colors.textPrimary,
+        color: theme.colors.textPrimaryGray,
         fontSize: theme.fontSizes.body,
         fontFamily: theme.fonts.main,
         fontWeight: theme.fontWeights.normal,
     } as TextStyle,
-    colorTextSecondary: {
-        color: theme.colors.textSecondary,
-    },
-    colorPrimary: {
-        color: theme.colors.primary,
-    },
     white: {
         color: theme.colors.appBarText,
     },
     blue: {
         color: theme.colors.MainButtonBackground,
     },
-    gray: {
-        color: "#525252",
+    darkGray: {
+        color: theme.colors.textPrimaryDarkGray,
+    },
+    primary: {
+        color: theme.colors.textPrimary,
     },
     fontSizeSubheading: {
         fontSize: theme.fontSizes.subheading,
@@ -33,7 +30,7 @@ const styles = StyleSheet.create({
 });
 
 interface IProps extends TextProps {
-    color?: "textSecondary" | "primary" | "white" | "blue" | "gray";
+    color?: "textSecondary" | "primary" | "white" | "blue" | "darkGray" | "primary";
     fontSize?: "subheading";
     fontWeight?: "bold";
 };
@@ -41,11 +38,10 @@ interface IProps extends TextProps {
 const Text = ({ color, fontSize, fontWeight, style, ...props }: IProps): ReactElement => {
     const textStyle = [
         styles.text,
-        color === "textSecondary" && styles.colorTextSecondary,
-        color === "primary" && styles.colorPrimary,
         color === "white" && styles.white,
         color === "blue" && styles.blue,
-        color === "gray" && styles.gray,
+        color === "darkGray" && styles.darkGray,
+        color === "primary" && styles.primary,
         fontSize === "subheading" && styles.fontSizeSubheading,
         fontWeight === "bold" && styles.fontWeightBold,
         style,

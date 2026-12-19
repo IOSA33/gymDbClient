@@ -48,7 +48,7 @@ const Profile = (): ReactElement => {
                         <Link to="/settings" style={styles.settingsButton} underlayColor={theme.colors.WhiteBoxPressed}><Text color="blue">Settings</Text></Link>
                     </View>
 
-                    <Text color="gray" fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 15, marginTop: 20 }}>Basic Information</Text>
+                    <Text fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 15, marginTop: 20 }}>Basic Information</Text>
 
                     <View style={styles.basicInformationContainer}>
                         <Text style={{ marginVertical: 3, fontSize: 15 }}>
@@ -84,7 +84,7 @@ const Profile = (): ReactElement => {
                         </Text>
                     </View>
 
-                    <Text color="gray" fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 15, marginTop: 25 }}>Look Activity</Text>
+                    <Text fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 15, marginTop: 25 }}>Look Activity</Text>
                     
                     <View style={{}}>
                         <ActivityMapNew />
