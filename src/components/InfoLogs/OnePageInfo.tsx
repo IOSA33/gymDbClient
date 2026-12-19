@@ -238,40 +238,6 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
     },
-    deleteButton: {
-        backgroundColor: "red",
-        alignSelf: "flex-start",
-        borderRadius: theme.borders.borderRadius,
-        padding: 10,
-    },
-    sureButton: {
-        marginLeft: "auto",
-        backgroundColor: "red",
-        padding: 10,
-        borderRadius: theme.borders.borderRadius,
-    },
-    goalButton: {
-        borderRadius: theme.borders.borderRadius,
-        padding: 10,
-        marginHorizontal: 8,
-        justifyContent: "center",
-        alignSelf: 'flex-start',
-    },
-    actionButton: {
-        borderRadius: theme.borders.borderRadius,
-        backgroundColor: theme.colors.MainButtonBackground,
-        padding: 10,
-        justifyContent: "center",
-    },
-    header: {
-        flexDirection: "row",
-        justifyContent: "center",
-        alignItems: "center",
-        borderWidth: theme.borders.borderWidth,
-        borderColor: theme.borders.borderColor,
-        borderRadius: theme.borders.borderRadius,
-        padding: 5,
-    },
     back: {
         alignSelf: "flex-start",
         justifyContent: "center",

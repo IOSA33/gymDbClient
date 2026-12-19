@@ -24,9 +24,7 @@ const LogInfo = (): ReactElement => {
 
     return (
         <View>
-            <View>
-                <Text style={{ padding: 10, fontSize: 20, fontWeight: "bold" }}>Activity for Today</Text>
-            </View>
+            <Text style={{ paddingVertical: 10, fontSize: 20, fontWeight: "bold" }}>Activity for Today</Text>
 
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.container}>
                 {userExercises.map(item => (
