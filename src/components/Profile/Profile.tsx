@@ -45,7 +45,7 @@ const Profile = (): ReactElement => {
                 <View>
                     <View style={styles.header}>
                         <Text style={styles.title}>Profile</Text>
-                        <Link to="/settings" style={styles.settingsButton} underlayColor={"#a4d0a1ff"}><Text color="blue">Settings</Text></Link>
+                        <Link to="/settings" style={styles.settingsButton} underlayColor={theme.colors.WhiteBoxPressed}><Text color="blue">Settings</Text></Link>
                     </View>
 
                     <Text color="gray" fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 15, marginTop: 20 }}>Basic Information</Text>

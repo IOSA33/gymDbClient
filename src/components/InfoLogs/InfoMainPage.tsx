@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
         backgroundColor: theme.colors.BoxBackground,
         borderWidth: theme.borders.borderWidth,
         padding: 10,
-        marginTop: 10,
+        marginTop: 11,
     },
     addButton: {
         position: "absolute",

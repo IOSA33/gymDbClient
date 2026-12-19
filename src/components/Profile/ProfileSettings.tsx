@@ -1,15 +1,16 @@
 import { type ReactElement, useEffect, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Alert, Pressable, StyleSheet, View } from "react-native";
 import Text from "../Tools/Text";
-import { Link } from "react-router-native";
+import { Link, useNavigate } from "react-router-native";
 import theme from "../../theme";
 import useDatabase from "../../hooks/useDatabase";
 import { type IDefaultData } from "../../interfaces";
 
 const ProfileSettings = (): ReactElement => {
-    const { getAllDataDefault } = useDatabase();
+    const { getAllDataDefault, deleteDataAll } = useDatabase();
     const [info, setInfo] = useState<IDefaultData[]>([]);
     const [refresh] = useState(false);
+    const navigate = useNavigate();
 
     useEffect(() => {
         const getData = async (): Promise<void> => {
@@ -23,6 +24,27 @@ const ProfileSettings = (): ReactElement => {
 
         void getData();
     }, [getAllDataDefault, refresh]);
+
+    const onDelete = (): void => {
+        Alert.alert(
+            "Delete All Data!",
+            "If you delete, All Data will disappear!",
+            [
+                {
+                    text: "Cancel",
+                    style: "cancel",
+                },
+                {
+                    text: "Delete",
+                    style: "destructive",
+                    onPress: async () => {
+                        await deleteDataAll();
+                        navigate("/profile");
+                    },
+                },
+            ],
+        );
+    };
 
     return (
         <View style={{ flex: 1 }}>
@@ -76,6 +98,19 @@ const ProfileSettings = (): ReactElement => {
                 </Pressable>
 
             </View>
+
+            <Text style={styles.betweenText}>Application Data</Text>
+
+            <View>
+
+                <Pressable 
+                    style={[styles.boxInfo, { backgroundColor: "#ea5555ff" }]}
+                    onPress={onDelete}
+                >
+                    <Text color="white"> Delete all data </Text>
+                </Pressable>
+
+            </View>
         </View>
     );
 };
@@ -101,7 +136,7 @@ const styles = StyleSheet.create({
     },
     containerBasicInfo: {
         flexDirection: "row",
-        flexWrap: "wrap",
+        alignItems: "center",
     },
     boxInfo: {
         fontSize: 20,

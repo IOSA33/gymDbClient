@@ -361,6 +361,17 @@ const useDatabase = () => {
         console.log("Exercise deleted successfully.");
     };
 
+    const deleteDataAll = async (): Promise<void> => {
+        await db.withTransactionAsync(async () => {
+            await db.runAsync(`DELETE FROM userWorkouts`);
+            await db.runAsync(`DELETE FROM userDefaultStats`);
+            await db.runAsync(`DELETE FROM userExercises`);
+            await db.runAsync(`DELETE FROM userExercisesGoals`);
+        });
+        await db.execAsync('VACUUM');
+        console.log("All data successfully deleted!")
+    }
+
     return {
         db,
         setDefaultData,
@@ -387,6 +398,7 @@ const useDatabase = () => {
         deleteOneActivityDayByExerciseId,
         deleteLastActivityById,
         deleteExercise,
+        deleteDataAll,
     };
 };
 

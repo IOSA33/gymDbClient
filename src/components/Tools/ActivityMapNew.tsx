@@ -33,7 +33,6 @@ const calendarTheme = {
 
 const ActivityMapNew = (): ReactElement => {
     const [selected, setSelected] = useState('');
-    console.log(selected);
     return (
         <View style={styles.container}>
             <Calendar
