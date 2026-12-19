@@ -104,10 +104,10 @@ const ProfileSettings = (): ReactElement => {
             <View>
 
                 <Pressable 
-                    style={[styles.boxInfo, { backgroundColor: "#ea5555ff" }]}
+                    style={[styles.boxInfo, { backgroundColor: theme.colors.deleteButton }]}
                     onPress={onDelete}
                 >
-                    <Text color="white"> Delete all data </Text>
+                    <Text color="white"> Delete all data! </Text>
                 </Pressable>
 
             </View>

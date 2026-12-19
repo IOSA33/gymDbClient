@@ -17,8 +17,9 @@ const theme = {
         ButtonPressed: "#77e0a5",
         ButtonPressed2: "#6b9bed",
         inputBackground: "#F6FAF6",
-        CancelButton: "#ed3277",
-        CancelButtonPressed: "#db5888",
+        CancelButton: "#5551c5ff",
+        CancelButtonPressed: "#7f7cc7ff",
+        deleteButton: "#ea5555ff",
     },
     fontSizes: {
         body: 14,

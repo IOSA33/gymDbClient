@@ -120,7 +120,7 @@ const OneSetting = (): ReactElement => {
                         />
                     )}
                 />
-                <Pressable onPress={() => { void handleSubmit(onSubmit)(); }} style={[styles.button, { backgroundColor: "#5a78f2" }]}>
+                <Pressable onPress={() => { void handleSubmit(onSubmit)(); }} style={[styles.button, { backgroundColor: theme.colors.MainButtonBackground }]}>
                     <Text color="white">Save</Text>
                 </Pressable>
             </View>

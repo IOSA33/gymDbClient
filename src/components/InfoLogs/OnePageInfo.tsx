@@ -106,42 +106,46 @@ const OnePageInfo = (): ReactElement => {
 
     return (
         <View style={styles.container}>
-            <View style={{ borderWidth: theme.borders.borderWidth, borderColor: theme.borders.borderColor, borderRadius: theme.borders.borderRadius, padding: 10, marginTop: 10 }}>
-                <Text fontWeight="bold" style={{ fontSize: 25 }}>{infoGoal[0]?.name}</Text>
-                <View>
-                    <Text>
-                        Goal of today:
-                        {" "}
-                        {infoGoal[0]?.goal}
-                    </Text>
-                    <Text>
-                        You are done:
-                        {" "}
-                        {infoGoal[0]?.done}
-                    </Text>
+            <View style={styles.headerBox}>
+                
+                <View style={{flexDirection: "row", alignItems: "center"}}>
+                    <Link to="/infomainpage" style={styles.back} underlayColor={theme.colors.CancelButtonPressed}>
+                        <Text fontWeight="bold" color="white">
+                            {"<"}
+                        </Text>
+                    </Link>
+                    <Text fontWeight="bold" style={{ fontSize: 25 }}>{infoGoal[0]?.name}</Text>
+                </View>
+
+                <View style={{ flexDirection: "row", marginTop: 10, alignItems: "center" }}>
+                    <View>
+                        <Text>
+                            Goal of today:
+                            {" "}
+                            {infoGoal[0]?.goal}
+                        </Text>
+                        <Text>
+                            You are done:
+                            {" "}
+                            {infoGoal[0]?.done}
+                        </Text>
+                    </View>
+
+                    <Pressable
+                        style={({ pressed }) => [styles.boxInfo, { margin: 0, marginLeft: "auto", backgroundColor: theme.colors.MainButtonBackground }, pressed && { backgroundColor: theme.colors.WhiteBoxPressed } ]}
+                        onPress={() => {
+                            setOpen(!open);
+                            setSure(false);
+                            setOpenActivity(!openActivity);
+                        }}
+                    >
+                        {!open && <Text color="white">Actions</Text>}
+                        {open && <Text color="white">Close</Text>}
+                    </Pressable>
                 </View>
             </View>
 
-            <View style={{ flexDirection: "row", marginTop: 10, justifyContent: "space-between" }}>
-                <Link to="/infomainpage" style={styles.back} underlayColor={theme.colors.CancelButtonPressed}>
-                    <Text fontSize="subheading" color="white">
-                        Back
-                    </Text>
-                </Link>
-                <Pressable
-                    style={styles.actionButton}
-                    onPress={() => {
-                        setOpen(!open);
-                        setSure(false);
-                        setOpenActivity(!openActivity);
-                    }}
-                >
-                    {!open && <Text color="white">Actions</Text>}
-                    {open && <Text color="white">Close</Text>}
-                </Pressable>
-            </View>
-
-            <View style={{ alignItems: "center", width: "100%", marginTop: 10, borderWidth: theme.borders.borderWidth, borderColor: theme.borders.borderColor, borderRadius: theme.borders.borderRadius, padding: 5 }}>
+            <View style={styles.graphBox}>
                 <Text>Graph of Activity</Text>
                 <View style={{ width: "100%" }}>
                     <Grapth data={data[0]?.activity.map((j) => { return { x: new Date(j.day).getTime(), y: j.doneByDay }; }) ?? []} />
@@ -149,34 +153,34 @@ const OnePageInfo = (): ReactElement => {
             </View>
 
             {open && (
-                <View style={{ flex: 1, marginTop: 10, padding: 5 }}>
+                <ScrollView style={{ flex: 1, marginTop: 10, padding: 5 }} showsVerticalScrollIndicator={false}>
                     <Text fontWeight="bold" fontSize="subheading">Actions for Exercise</Text>
-                    <Text fontWeight="bold" style={{ marginTop: 5, marginBottom: 5 }}>Change actions</Text>
+                    <Text style={{ marginTop: 5, marginBottom: 5 }}>Change actions</Text>
                     <View style={{ flexDirection: "row" }}>
                         <Link to="/onesetting" 
                             state={{change: data[0]?.name, currentValue: data[0]?.name, execute: "changename", id: stateFromInfoMainPage.id, from: "/onepageinfo"}}
-                            style={[styles.goalButton, {backgroundColor: "#4b9f54ff"}]} underlayColor={theme.colors.CancelButtonPressed}>
-                            <Text color="white">
+                            style={styles.boxInfo} underlayColor={theme.colors.WhiteBoxPressed}>
+                            <Text>
                                 Change Name
                             </Text>
                         </Link>
 
-                        <Link to="/goalsonesetting" style={[styles.goalButton, {backgroundColor: "#4b9f54ff"}]} state={{ id: stateFromInfoMainPage.id, change: infoGoal[0]?.name, currentValue: infoGoal[0]?.goal, execute: infoGoal[0]?.name }}>
-                            <Text color="white">Change Goal</Text>
+                        <Link to="/goalsonesetting" underlayColor={theme.colors.WhiteBoxPressed} style={styles.boxInfo} state={{ id: stateFromInfoMainPage.id, change: infoGoal[0]?.name, currentValue: infoGoal[0]?.goal, execute: infoGoal[0]?.name }}>
+                            <Text>Change Goal</Text>
                         </Link>
                     </View>
 
-                    <Text fontWeight="bold" style={{ marginTop: 40, marginBottom: 5 }}>Delete actions</Text>
+                    <Text style={{ marginTop: 10, marginBottom: 5 }}>Delete actions</Text>
                     <Pressable
-                        style={styles.deleteButton}
+                        style={[styles.boxInfo, { backgroundColor: theme.colors.deleteButton }]}
                         onPress={onDeleteLastActivity}
                     >
                         <Text color="white">Delete last activity</Text>
                     </Pressable>
 
-                    <View style={{ marginTop: "auto", flexDirection: "row" }}>
+                    <View style={{ marginTop: "20%", flexDirection: "row" }}>
                         <Pressable
-                            style={{ backgroundColor: sure ? "orange" : "red", padding: 10, borderRadius: theme.borders.borderRadius }}
+                            style={[styles.boxInfo, { backgroundColor: sure ? "orange" : theme.colors.deleteButton }]}
                             onPress={() => { setSure(!sure); }}
                         >
 
@@ -186,14 +190,14 @@ const OnePageInfo = (): ReactElement => {
 
                         {sure && (
                             <Pressable
-                                style={styles.sureButton}
+                                style={[styles.boxInfo, { backgroundColor: theme.colors.deleteButton, marginLeft: "auto" }]}
                                 onPress={onDelete}
                             >
                                 <Text color="white">Are you sure?</Text>
                             </Pressable>
                         ) }
                     </View>
-                </View>
+                </ScrollView>
             )}
 
             {!open && openActivity && (
@@ -202,7 +206,7 @@ const OnePageInfo = (): ReactElement => {
                     <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
                         {workouts.map((i) => {
                             return (
-                                <View key={i.id} style={{ flexDirection: "row", padding: 10, borderWidth: theme.borders.borderWidth, borderColor: theme.borders.borderColor, borderRadius: theme.borders.borderRadius, marginTop: 5, alignItems: "center" }}>
+                                <View key={i.id} style={styles.activityItemBox}>
                                     <Text>
                                         {i.day}
                                         ,
@@ -210,7 +214,7 @@ const OnePageInfo = (): ReactElement => {
                                         {i.done}
                                     </Text>
                                     <Pressable
-                                        style={{ marginLeft: "auto", backgroundColor: "red", borderRadius: theme.borders.borderRadius, padding: 5 }}
+                                        style={styles.activityItemBoxDelete}
                                         onPress={() => {
                                             onDeleteExactId(i.id);
                                         }}
@@ -266,11 +270,59 @@ const styles = StyleSheet.create({
         padding: 5,
     },
     back: {
-        padding: 10,
-        width: 80,
-        alignItems: "center",
-        borderRadius: theme.borders.borderRadius,
+        alignSelf: "flex-start",
+        justifyContent: "center",
+        marginRight: 10,
+        padding: 12,
         backgroundColor: theme.colors.CancelButton,
+        borderWidth: theme.borders.borderWidth,
+        borderRadius: theme.borders.borderRadius,
+        borderColor: theme.borders.borderColor,
+    },
+    headerBox: {
+        borderWidth: theme.borders.borderWidth,
+        borderColor: theme.borders.borderColor,
+        borderRadius: theme.borders.borderRadius,
+        padding: 10,
+        marginTop: 10,
+        backgroundColor: theme.colors.BoxBackground,
+    },
+    graphBox: {
+        alignItems: "center",
+        width: "100%",
+        marginTop: 10,
+        borderWidth: theme.borders.borderWidth,
+        borderColor: theme.borders.borderColor,
+        borderRadius: theme.borders.borderRadius,
+        backgroundColor: theme.colors.BoxBackground,
+        padding: 8,
+    },
+    activityItemBox: {
+        flexDirection: "row",
+        padding: 10,
+        borderWidth: theme.borders.borderWidth,
+        borderColor: theme.borders.borderColor,
+        borderRadius: theme.borders.borderRadius,
+        backgroundColor: theme.colors.BoxBackground,
+        marginVertical: 5,
+        alignItems: "center",
+    },
+    activityItemBoxDelete: {
+        marginLeft: "auto",
+        backgroundColor: theme.colors.deleteButton,
+        borderRadius: theme.borders.borderRadius,
+        paddingHorizontal: 10,
+        padding: 6,
+    },
+    boxInfo: {
+        alignSelf: "flex-start",
+        justifyContent: "center",
+        margin: 10,
+        padding: 15,
+        backgroundColor: theme.colors.BoxBackground,
+        borderWidth: theme.borders.borderWidth,
+        borderRadius: theme.borders.borderRadius,
+        borderColor: theme.borders.borderColor,
     },
 });
 
