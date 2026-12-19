@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Text from "../Tools/Text";
 import useDatabase from "../../hooks/useDatabase";
 import { type IInfoLogs } from "../../interfaces";
@@ -7,21 +7,39 @@ import { Link } from "react-router-native";
 import theme from "../../theme";
 
 const InfoMainPage = (): ReactElement => {
-    const { getALLExercisesByNameGoalDone } = useDatabase();
+    const { getALLExercisesByNameGoalDone, setDefaultData } = useDatabase();
     const [info, setInfo] = useState<IInfoLogs[]>([]);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [refresh, setRefresh] = useState<boolean>(false);
 
     useEffect(() => {
         const getData = async (): Promise<void> => {
-            const data2 = await getALLExercisesByNameGoalDone();
-            setInfo(data2);
+            try {
+                const data2 = await getALLExercisesByNameGoalDone();
+                setInfo(data2);
+            } finally {
+                setLoading(false);
+            }
         };
 
         void getData();
-    }, [getALLExercisesByNameGoalDone]);
+    }, [getALLExercisesByNameGoalDone, refresh]);
 
     return (
         <View style={styles.container}>
             <Text style={{ paddingVertical: 8, fontSize: 20, fontWeight: "bold" }}>Your Logs</Text>
+
+            {!loading && info.length === 0 && (
+            <Pressable
+                style={{ backgroundColor: theme.colors.MainButtonBackground, padding: 22, borderRadius: theme.borders.borderRadiusMax, marginVertical: 20, alignItems: "center" }}
+                onPress={async () => {
+                    await setDefaultData();
+                    setRefresh(!refresh);
+                }}
+            >
+                <Text color="white" fontSize="subheading" fontWeight="bold">Set a default data?</Text>
+            </Pressable>
+            )}
 
             <ScrollView showsVerticalScrollIndicator={false}>
                 {info.map((i) => {

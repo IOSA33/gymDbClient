@@ -40,7 +40,7 @@ const ProfileSettings = (): ReactElement => {
             <Text style={styles.betweenText}>Change basic informain (Click to edit)</Text>
 
             <View style={styles.containerBasicInfo}>
-                <Link to="/onesetting" state={{ change: "Weight", currentValue: info[0]?.weight ?? 0, execute: "weight" }} style={styles.boxInfo} underlayColor={theme.colors.WhiteBoxPressed}>
+                <Link to="/onesetting" state={{ change: "Weight", currentValue: info[0]?.weight ?? 0, execute: "weight", from: "/settings" }} style={styles.boxInfo} underlayColor={theme.colors.WhiteBoxPressed}>
                     <View>
                         <Text> Weight </Text>
                         <Text>
@@ -52,7 +52,7 @@ const ProfileSettings = (): ReactElement => {
                         </Text>
                     </View>
                 </Link>
-                <Link to="/onesetting" state={{ change: "Height", currentValue: info[0]?.height ?? 0, execute: "height" }} style={styles.boxInfo} underlayColor={theme.colors.WhiteBoxPressed}>
+                <Link to="/onesetting" state={{ change: "Height", currentValue: info[0]?.height ?? 0, execute: "height", from: "/settings" }} style={styles.boxInfo} underlayColor={theme.colors.WhiteBoxPressed}>
                     <View>
                         <Text> Height </Text>
                         <Text>

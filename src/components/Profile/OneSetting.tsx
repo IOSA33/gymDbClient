@@ -6,29 +6,31 @@ import { Controller, type SubmitHandler, useForm } from "react-hook-form";
 import useDatabase from "../../hooks/useDatabase";
 import theme from "../../theme";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { IChangeValue } from "../../schema/validationSchemas";
+import { IChangeValue, IChangeValueString } from "../../schema/validationSchemas";
 import type * as z from "zod";
 
 interface ChangeSetting {
     change: string;
     currentValue: string;
     execute: string;
+    id?: number;
+    from: string;
 }
 
-type FormInput = z.input<typeof IChangeValue>;
-type FormOutput = z.output<typeof IChangeValue>;
+type FormInput = z.input<typeof IChangeValueString>;
+type FormOutput = z.output<typeof IChangeValueString>;
 
 const OneSetting = (): ReactElement => {
-    const { control, handleSubmit, formState: { errors }, clearErrors } = useForm<FormInput, unknown, FormOutput>({
+    const { control, handleSubmit, formState: { errors }, setError, clearErrors } = useForm<FormInput, unknown, FormOutput>({
         defaultValues: {
             newValue: "",
         },
-        resolver: zodResolver(IChangeValue),
+        resolver: zodResolver(IChangeValueString),
     });
     const navigate = useNavigate();
     const location = useLocation();
 
-    const { addDataHeight, addDataWeight } = useDatabase();
+    const { addDataHeight, addDataWeight, changeExerciseName } = useDatabase();
 
     useEffect(() => {
         if (Object.keys(errors).length === 0) return;
@@ -49,11 +51,29 @@ const OneSetting = (): ReactElement => {
 
     const onSubmit: SubmitHandler<FormOutput> = async (data): Promise<void> => {
         if (stateFromSettings.execute === "weight") {
-            await addDataWeight(data.newValue);
+            const result = IChangeValue.safeParse(data);
+            if (!result.success) {
+                setError("newValue", { message: result.error.issues[0]?.message ?? "Invalid value.", });
+                return;
+            }
+            await addDataWeight(result.data.newValue);
             navigate("/profile");
+
         } else if (stateFromSettings.execute === "height") {
-            await addDataHeight(data.newValue);
+            const result = IChangeValue.safeParse(data);
+            if (!result.success) {
+                setError("newValue", { message: result.error.issues[0]?.message ?? "Invalid value.", });
+                return;
+            }
+            await addDataHeight(result.data.newValue);
             navigate("/profile");
+
+        } else if (stateFromSettings.id) {
+            const id_number = Number(stateFromSettings.id);
+            if (Number.isNaN(id_number)) {
+            }
+            await changeExerciseName(id_number, data.newValue);
+            navigate("/prfile");
         } else {
             navigate("/profile");
         }
@@ -62,7 +82,7 @@ const OneSetting = (): ReactElement => {
     return (
         <View style={styles.container}>
             <View style={styles.buttons}>
-                <Link to="/settings" style={[styles.button, { backgroundColor: theme.colors.CancelButton }]} underlayColor="#db5888">
+                <Link to={stateFromSettings.from} state={{id: stateFromSettings?.id}} style={[styles.button, { backgroundColor: theme.colors.CancelButton }]} underlayColor="#db5888">
                     <Text color="white">Cancel</Text>
                 </Link>
             </View>
@@ -96,7 +116,7 @@ const OneSetting = (): ReactElement => {
                             autoCorrect={false}
                             onChangeText={onChange}
                             value={value}
-                            keyboardType="decimal-pad"
+                            keyboardType={stateFromSettings.id !== undefined ? "default" : "decimal-pad"}
                         />
                     )}
                 />

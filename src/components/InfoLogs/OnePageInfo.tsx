@@ -18,7 +18,7 @@ const OnePageInfo = (): ReactElement => {
     const [workouts, setWorkouts] = useState<IDaysActivity[]>([]);
     const [setRefresh] = useState<boolean>(false);
     const [open, setOpen] = useState<boolean>(false);
-    const [openActivity, setOpenActivity] = useState<boolean>(false);
+    const [openActivity, setOpenActivity] = useState<boolean>(true);
     const [sure, setSure] = useState<boolean>(false);
     const location = useLocation();
     const stateFromInfoMainPage = location.state as PageState | null;
@@ -38,7 +38,7 @@ const OnePageInfo = (): ReactElement => {
     }, [getOneExercisesByIdActivity, stateFromInfoMainPage?.id, setRefresh, getOneExerciseByNameGoalDone, getAllActivityDaysByExerciseId]);
 
     if (stateFromInfoMainPage === null) {
-        return <Text>Change settings from add activity page and some state to it :)</Text>;
+        return <Text>Change settings from add activity page and some state to it :), (Missing id from state)</Text>;
     }
 
     const onDeleteExactId = (workoutId: number): void => {
@@ -128,26 +128,12 @@ const OnePageInfo = (): ReactElement => {
                         Back
                     </Text>
                 </Link>
-                <Link to="/goalsonesetting" style={styles.goalButton} state={{ id: stateFromInfoMainPage.id, change: infoGoal[0]?.name, currentValue: infoGoal[0]?.goal, execute: infoGoal[0]?.name }}>
-                    <Text color="white">Change Goal</Text>
-                </Link>
-                <Pressable
-                    style={styles.actionButton}
-                    onPress={() => {
-                        setOpenActivity(!openActivity);
-                        setSure(false);
-                        setOpen(false);
-                    }}
-                >
-                    {!openActivity && <Text color="white">Activity</Text>}
-                    {openActivity && <Text color="white">Close</Text>}
-                </Pressable>
                 <Pressable
                     style={styles.actionButton}
                     onPress={() => {
                         setOpen(!open);
                         setSure(false);
-                        setOpenActivity(false);
+                        setOpenActivity(!openActivity);
                     }}
                 >
                     {!open && <Text color="white">Actions</Text>}
@@ -165,7 +151,22 @@ const OnePageInfo = (): ReactElement => {
             {open && (
                 <View style={{ flex: 1, marginTop: 10, padding: 5 }}>
                     <Text fontWeight="bold" fontSize="subheading">Actions for Exercise</Text>
+                    <Text fontWeight="bold" style={{ marginTop: 5, marginBottom: 5 }}>Change actions</Text>
+                    <View style={{ flexDirection: "row" }}>
+                        <Link to="/onesetting" 
+                            state={{change: data[0]?.name, currentValue: data[0]?.name, execute: "changename", id: stateFromInfoMainPage.id, from: "/onepageinfo"}}
+                            style={[styles.goalButton, {backgroundColor: "#4b9f54ff"}]} underlayColor={theme.colors.CancelButtonPressed}>
+                            <Text color="white">
+                                Change Name
+                            </Text>
+                        </Link>
 
+                        <Link to="/goalsonesetting" style={[styles.goalButton, {backgroundColor: "#4b9f54ff"}]} state={{ id: stateFromInfoMainPage.id, change: infoGoal[0]?.name, currentValue: infoGoal[0]?.goal, execute: infoGoal[0]?.name }}>
+                            <Text color="white">Change Goal</Text>
+                        </Link>
+                    </View>
+
+                    <Text fontWeight="bold" style={{ marginTop: 40, marginBottom: 5 }}>Delete actions</Text>
                     <Pressable
                         style={styles.deleteButton}
                         onPress={onDeleteLastActivity}
@@ -196,8 +197,8 @@ const OnePageInfo = (): ReactElement => {
             )}
 
             {!open && openActivity && (
-                <View style={{ flex: 1, marginTop: 10 }}>
-                    <Text>Your activity by days</Text>
+                <View style={{ flex: 1, marginTop: 20 }}>
+                    <Text fontWeight="bold" fontSize="subheading">Your activity by days</Text>
                     <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
                         {workouts.map((i) => {
                             return (
@@ -244,9 +245,10 @@ const styles = StyleSheet.create({
     },
     goalButton: {
         borderRadius: theme.borders.borderRadius,
-        backgroundColor: "#33b86d",
         padding: 10,
+        marginHorizontal: 8,
         justifyContent: "center",
+        alignSelf: 'flex-start',
     },
     actionButton: {
         borderRadius: theme.borders.borderRadius,

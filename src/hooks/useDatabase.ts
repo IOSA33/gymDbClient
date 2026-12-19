@@ -6,6 +6,18 @@ import { useCallback } from "react";
 const useDatabase = () => {
     const db = useSQLiteContext();
 
+    const setDefaultData = async (): Promise<void> => {
+        await db.execAsync(`
+            INSERT OR IGNORE INTO userExercisesGoals (exercise_id, goal) 
+            VALUES
+            ((SELECT id FROM userExercises WHERE name='push-ups'), 10),
+            ((SELECT id FROM userExercises WHERE name='pull-ups'), 15),
+            ((SELECT id FROM userExercises WHERE name='Water consumed today'), 2),
+            ((SELECT id FROM userExercises WHERE name='sit-ups'), 20),
+            ((SELECT id FROM userExercises WHERE name='Went for a run today'), 2);
+        `);
+    }
+
     const addDataHeight = async (height: number): Promise<void> => {
         if (height <= 0) throw new Error("Heigth cant be negative.");
 
@@ -83,6 +95,16 @@ const useDatabase = () => {
             exercise,
             goal,
         );
+    };
+
+    const changeExerciseName = async (exercise_id: number, new_name: string): Promise<void> => {
+        if (!exercise_id || !new_name) throw new Error("Define some exercise id or name.");
+
+        await db.runAsync(`
+            UPDATE userExercises
+            SET name = (?)
+            WHERE id = (?) 
+        `, new_name, exercise_id);
     };
 
     const getAllDataDefault = useCallback(async (): Promise<IDefaultData[]> => {
@@ -330,12 +352,14 @@ const useDatabase = () => {
 
     return {
         db,
+        setDefaultData,
         addDataHeight,
         addDataWeight,
         addExercise,
         addExerciseByDay,
         addExerciseAndGoal,
         changeGoals,
+        changeExerciseName,
         getAllDataDefault,
         getAllWorkouts,
         getAlluserInfoGoals,

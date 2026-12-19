@@ -45,13 +45,13 @@ const Profile = (): ReactElement => {
                 <View>
                     <View style={styles.header}>
                         <Text style={styles.title}>Profile</Text>
-                        <Link to="/settings" style={styles.settingsButton} underlayColor={"#a4d0a1ff"}><Text color="white">Settings</Text></Link>
+                        <Link to="/settings" style={styles.settingsButton} underlayColor={"#a4d0a1ff"}><Text color="blue">Settings</Text></Link>
                     </View>
 
-                    <Text color="gray" fontWeight="bold" fontSize="subheading" style={{ margin: 10, marginBottom: 20, marginTop: 10 }}>Basic Information</Text>
+                    <Text color="gray" fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 15, marginTop: 20 }}>Basic Information</Text>
 
                     <View style={styles.basicInformationContainer}>
-                        <Text style={{ margin: 3, fontSize: 15 }}>
+                        <Text style={{ marginVertical: 3, fontSize: 15 }}>
                             Height:
                             {" "}
                             {info[0]?.height ?? 0}
@@ -59,7 +59,7 @@ const Profile = (): ReactElement => {
                             cm
                         </Text>
 
-                        <Pressable style={{ flexDirection: "row", margin: 3 }} onPress={() => { setShowWeightGraph(!showWeightGraph); }}>
+                        <Pressable style={{ flexDirection: "row", marginVertical: 3 }} onPress={() => { setShowWeightGraph(!showWeightGraph); }}>
                             <Text style={{ fontSize: 15 }}>
                                 Weight:
                                 {" "}
@@ -77,14 +77,14 @@ const Profile = (): ReactElement => {
                         {showWeightGraph
                             && <Grapth data={dataForGraph[0]?.activity.map((j) => { return { x: new Date(j.day).getTime(), y: j.doneByDay }; }) ?? []} />}
 
-                        <Text style={{ margin: 3, fontSize: 15 }}>
+                        <Text style={{ marginVertical: 3, fontSize: 15 }}>
                             BMI:
                             {" "}
                             {calculateBmi}
                         </Text>
                     </View>
 
-                    <Text color="gray" fontWeight="bold" fontSize="subheading" style={{ margin: 10, marginVertical: 20 }}>Look Activity</Text>
+                    <Text color="gray" fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 15, marginTop: 25 }}>Look Activity</Text>
                     
                     <View style={{}}>
                         <ActivityMapNew />
@@ -101,7 +101,7 @@ const Profile = (): ReactElement => {
 
 const styles = StyleSheet.create({
     title: {
-        fontSize: 33,
+        fontSize: 30,
         fontWeight: "bold",
     },
     buttonBoxNotMargin: {
@@ -111,6 +111,7 @@ const styles = StyleSheet.create({
     },
     seperateViews: {
         flex: 1,
+        padding: 5,
     },
     addActivityButton: {
         flex: 1,
@@ -118,8 +119,8 @@ const styles = StyleSheet.create({
         borderWidth: theme.borders.borderWidth,
         position: "absolute",
         bottom: 10,
-        left: 0,
-        right: 0,
+        left: 5,
+        right: 5,
         padding: 28,
         justifyContent: "center",
         alignItems: "center",
@@ -135,7 +136,7 @@ const styles = StyleSheet.create({
     },
     settingsButton: {
         borderWidth: theme.borders.borderWidth,
-        backgroundColor: "#87d383ff",
+        backgroundColor: theme.colors.AppBarBackground,
         borderColor: theme.borders.borderColor,
         borderRadius: theme.borders.borderRadiusMax,
         alignItems: "center",

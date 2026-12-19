@@ -191,16 +191,6 @@ const migrateDb = async (db: SQLiteDatabase): Promise<void> => {
         ('Went for a run today');
     `);
 
-    await db.execAsync(`
-        INSERT OR IGNORE INTO userExercisesGoals (exercise_id, goal) 
-        VALUES
-        ((SELECT id FROM userExercises WHERE name='push-ups'), 10),
-        ((SELECT id FROM userExercises WHERE name='pull-ups'), 15),
-        ((SELECT id FROM userExercises WHERE name='Water consumed today'), 2),
-        ((SELECT id FROM userExercises WHERE name='sit-ups'), 20),
-        ((SELECT id FROM userExercises WHERE name='Went for a run today'), 2);
-    `);
-
     console.log("Database: Inserted values successfully.");
 };
 

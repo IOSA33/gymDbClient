@@ -17,15 +17,16 @@ const calendarTheme = {
         week: {
             marginTop: 2,
             marginBottom: 2,
-            flexDirection: 'row',
-            justifyContent: 'space-around',
+            flexDirection: "row",
+            justifyContent: "space-around",
         },
     },
     'stylesheet.day.basic': {
         base: {
-            width: 35,
-            height: 50,
-            alignItems: 'center',
+            width: 30,
+            height: 30,
+            alignItems: "center",
+            justifyContent: "center",
         },
     },
 } as CalendarTheme;
