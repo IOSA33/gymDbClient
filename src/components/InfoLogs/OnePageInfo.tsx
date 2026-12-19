@@ -114,7 +114,7 @@ const OnePageInfo = (): ReactElement => {
                             {"<"}
                         </Text>
                     </Link>
-                    <Text fontWeight="bold" style={{ fontSize: 25 }}>{infoGoal[0]?.name}</Text>
+                    <Text fontWeight="bold" style={{ fontSize: 25, flexShrink: 1 }}>{infoGoal[0]?.name}</Text>
                 </View>
 
                 <View style={{ flexDirection: "row", marginTop: 10, alignItems: "center" }}>

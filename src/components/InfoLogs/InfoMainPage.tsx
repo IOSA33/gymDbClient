@@ -29,7 +29,7 @@ const InfoMainPage = (): ReactElement => {
 
     return (
         <View style={styles.container}>
-            <Text style={{ paddingVertical: 8, fontSize: 20, fontWeight: "bold" }}>Your Logs</Text>
+            <Text style={{ paddingVertical: 13, fontSize: 20, fontWeight: "bold" }}>Your Logs</Text>
 
             {!loading && info.length === 0 && (
             <Pressable
@@ -63,13 +63,13 @@ const InfoMainPage = (): ReactElement => {
                         >
                             <View style={{ flexDirection: "row" }}>
                                 <View>
-                                    <Text fontSize="subheading" fontWeight="bold" style={{ color: i.done >= i.goal ? "#78be72ff" : "", margin: 5 }}>{i.name}</Text>
-                                    <Text style={{ margin: 2 }}>
+                                    <Text fontSize="subheading" fontWeight="bold" style={{ color: i.done >= i.goal ? "#78be72ff" : "", marginVertical: 5 }}>{i.name}</Text>
+                                    <Text style={{ margin: 4 }}>
                                         Daily goal is:
                                         {" "}
                                         {i.goal}
                                     </Text>
-                                    <Text style={{ margin: 2 }}>
+                                    <Text style={{ margin: 4 }}>
                                         You have done:
                                         {" "}
                                         {i.done}

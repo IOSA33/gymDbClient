@@ -5,12 +5,12 @@ export const IChangeValue = z.object({
         .string()
         .regex(/^\d*\.?\d+$/, "Value must be a number.")
         .transform(Number)
-        .refine(n => (n > 0), "Value must be greater than 0."),
+        .refine(n => (n > 0) && (n <= 9999), "Value must be greater than 0 and less 9999"),
 });
 
 export const IChangeValueString = z.object({
     newValue: z
-        .string()
+        .string().max(50, "Max length 50")
 });
 
 export const INewActivity = z.object({
