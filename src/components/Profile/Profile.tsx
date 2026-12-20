@@ -8,6 +8,7 @@ import theme from "../../theme";
 import useDatabase from "../../hooks/useDatabase";
 import Grapth from "../Tools/Graph";
 import ActivityMapNew from "../Tools/ActivityMapNew";
+import Ionicons from "@expo/vector-icons/build/Ionicons";
 
 const Profile = (): ReactElement => {
     const { getAllDataDefault, getActivityWeight } = useDatabase();
@@ -44,11 +45,13 @@ const Profile = (): ReactElement => {
             <ScrollView contentContainerStyle={{ paddingBottom: 200 }} showsVerticalScrollIndicator={false}>
                 <View>
                     <View style={styles.header}>
-                        <Text style={styles.title}>Profile</Text>
-                        <Link to="/settings" style={styles.settingsButton} underlayColor={theme.colors.WhiteBoxPressed}><Text color="blue">Settings</Text></Link>
+                        <Text style={styles.title}>Welcome there </Text>
+                        <Link to="/settings" style={styles.settingsButton} underlayColor={theme.colors.WhiteBoxPressed}>
+                            <Ionicons name="settings-outline" size={22} color={theme.colors.MainButtonBackground} />
+                        </Link>
                     </View>
 
-                    <Text fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 15, marginTop: 20 }}>Basic Information</Text>
+                    <Text fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 18, marginTop: 20 }}>Basic Information</Text>
 
                     <View style={styles.basicInformationContainer}>
                         <Text style={{ marginVertical: 3, fontSize: 15 }}>
@@ -68,7 +71,7 @@ const Profile = (): ReactElement => {
                                 kg
                             </Text>
 
-                            <View style={{ marginLeft: "auto" }}>
+                            <View style={{ marginLeft: "auto", marginRight: 5 }}>
                                 {!showWeightGraph && <Text fontWeight="bold">Show Graph</Text>}
                                 {showWeightGraph && <Text fontWeight="bold">Close</Text> }
                             </View>
@@ -84,7 +87,7 @@ const Profile = (): ReactElement => {
                         </Text>
                     </View>
 
-                    <Text fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 15, marginTop: 25 }}>Look Activity</Text>
+                    <Text fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 18, marginTop: 25 }}>Look Activity</Text>
                     
                     <View style={{}}>
                         <ActivityMapNew />
@@ -101,7 +104,7 @@ const Profile = (): ReactElement => {
 
 const styles = StyleSheet.create({
     title: {
-        fontSize: 30,
+        fontSize: 26,
         fontWeight: "bold",
     },
     buttonBoxNotMargin: {
@@ -142,7 +145,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
         padding: 11,
-        paddingHorizontal: 13,
+        paddingHorizontal: 15,
         marginLeft: "auto",
     },
     basicInformationContainer: {
@@ -156,6 +159,8 @@ const styles = StyleSheet.create({
     header: {
         alignItems: "center",
         flexDirection: "row",
+        marginBottom: 10,
+        marginTop: 2,
     },
 });
 

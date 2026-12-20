@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactElement } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Text from "../Tools/Text";
 import useDatabase from "../../hooks/useDatabase";
+import { Feather, MaterialIcons } from "@expo/vector-icons";
 import { type IInfoLogs } from "../../interfaces";
 import { Link } from "react-router-native";
 import theme from "../../theme";
@@ -29,7 +30,21 @@ const InfoMainPage = (): ReactElement => {
 
     return (
         <View style={styles.container}>
-            <Text style={{ paddingVertical: 13, fontSize: 20, fontWeight: "bold" }}>Your Logs</Text>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <Text style={{ paddingVertical: 16, fontSize: 20, fontWeight: "bold" }}>Your Logs</Text>
+
+                <Pressable style={[styles.buttonBox, { marginLeft: "auto", backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]}>
+                    <Feather name="search" size={16} color="black" />
+                </Pressable>
+
+                <Pressable style={[styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]}>
+                    <MaterialIcons name="swap-vert" size={18} color="black" />
+                </Pressable>
+
+                <Link to="/addnewactivity" style={[styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]} underlayColor="#d37799">
+                    <MaterialIcons name="add" size={18} color={theme.colors.MainButtonBackground} />
+                </Link>
+            </View>
 
             {!loading && info.length === 0 && (
             <Pressable
@@ -56,14 +71,14 @@ const InfoMainPage = (): ReactElement => {
                             to="/onepageinfo"
                             state={{ id: i.id }}
                             style={[styles.box, {
-                                borderColor: i.done >= i.goal ? "#6db165ff" : theme.borders.borderColor,
+                                borderColor: i.done >= i.goal ? "#5763bbff" : theme.borders.borderColor,
                             }]}
                             key={i.id}
                             underlayColor={theme.colors.WhiteBoxPressed}
                         >
                             <View style={{ flexDirection: "row" }}>
                                 <View>
-                                    <Text fontSize="subheading" fontWeight="bold" style={{ color: i.done >= i.goal ? "#78be72ff" : "", marginVertical: 5 }}>{i.name}</Text>
+                                    <Text fontSize="subheading" fontWeight="bold" style={{ color: i.done >= i.goal ? "#5562c1ff" : "", marginVertical: 5 }}>{i.name}</Text>
                                     <Text style={{ margin: 4 }}>
                                         Daily goal is:
                                         {" "}
@@ -81,12 +96,6 @@ const InfoMainPage = (): ReactElement => {
                     );
                 })}
             </ScrollView>
-
-            <Link to="/addnewactivity" style={styles.addButton} underlayColor="#d37799">
-                <Text color="white">
-                    Add new
-                </Text>
-            </Link>
         </View>
     );
 };
@@ -104,18 +113,14 @@ const styles = StyleSheet.create({
         padding: 10,
         marginTop: 11,
     },
-    addButton: {
-        position: "absolute",
-        right: 0,
-        zIndex: 10,
-        paddingLeft: 20,
-        paddingRight: 20,
-        paddingTop: 10,
-        paddingBottom: 10,
-        borderRadius: theme.borders.borderRadiusMax,
+    buttonBox: {
+        padding: 10,
+        paddingHorizontal: 20,
         borderColor: theme.borders.borderColor,
         borderWidth: theme.borders.borderWidth,
-        backgroundColor: theme.colors.MainButtonBackground,
+        alignItems: "center",
+        justifyContent: "center",
+        margin: 3,
     },
 });
 

@@ -89,13 +89,13 @@ const AddActivity = (): ReactElement => {
             </View>
             <View style={styles.activityBox}>
 
-                <Text fontSize="subheading" fontWeight="bold">How much you did today?</Text>
+                <Text fontSize="subheading" fontWeight="bold">Actions</Text>
 
                 <View style={styles.buttons}>
                     {autoActivity.map(item => (
                         <Pressable
                             key={item}
-                            style={styles.addButton}
+                            style={styles.boxInfo}
                             onPress={() => {
                                 const n: number = item + Number(getValues("newValue"));
 
@@ -106,20 +106,22 @@ const AddActivity = (): ReactElement => {
                             }}
                         >
 
-                            <Text color="white">
+                            <Text>
                                 +
                                 {item}
                             </Text>
                         </Pressable>
                     ))}
                     <Pressable
-                        style={[styles.addButton, { backgroundColor: "purple" }]}
+                        style={[styles.boxInfo, { backgroundColor: "purple" }]}
                         onPress={() => { setCustomTime(!customTime); }}
                     >
-                        {!customTime && <Text color="white">Change date</Text>}
-                        {customTime && <Text color="white">Close date</Text>}
+                        {!customTime && <Text color="white">date</Text>}
+                        {customTime && <Text color="white">date</Text>}
                     </Pressable>
                 </View>
+
+                <Text fontSize="subheading" fontWeight="bold">How much you did today?</Text>
 
                 {errors.newValue && <Text style={styles.error}>{errors.newValue.message}</Text>}
                 <View style={styles.inputContainer}>
@@ -217,13 +219,15 @@ const styles = StyleSheet.create({
     },
     back: {
         flex: 2,
-        backgroundColor: theme.colors.CancelButton,
-        padding: 12,
-        borderRadius: theme.borders.borderRadiusMax,
-        borderWidth: 1,
-        borderColor: theme.borders.borderColor,
-        alignItems: "center",
+        fontWeight: "bold",
+        alignSelf: "flex-start",
         justifyContent: "center",
+        margin: 10,
+        padding: 20,
+        backgroundColor: theme.colors.MainButtonBackground,
+        borderWidth: theme.borders.borderWidth,
+        borderRadius: theme.borders.borderRadius,
+        borderColor: theme.borders.borderColor,
     },
     error: {
         color: "red",
@@ -231,17 +235,6 @@ const styles = StyleSheet.create({
     },
     buttons: {
         flexDirection: "row",
-        justifyContent: "space-between",
-        marginTop: 5,
-        marginBottom: 3,
-    },
-    addButton: {
-        padding: 13,
-        paddingHorizontal: 19,
-        backgroundColor: "#5B5BD6",
-        borderRadius: theme.borders.borderRadiusMax,
-        borderWidth: theme.borders.borderWidth,
-        borderColor: theme.borders.borderColor,
     },
     activityBox: {
         flex: 1,
@@ -263,12 +256,22 @@ const styles = StyleSheet.create({
         backgroundColor: theme.colors.BoxBackground,
     },
     button: {
-        flex: 7,
-        backgroundColor: "#5B5BD6",
-        padding: 15,
-        borderRadius: theme.borders.borderRadius,
-        alignItems: "center",
+        flex: 8,
         justifyContent: "center",
+        margin: 10,
+        padding: 20,
+        backgroundColor: theme.colors.MainButtonBackground,
+        borderWidth: theme.borders.borderWidth,
+        borderRadius: theme.borders.borderRadius,
+        borderColor: theme.borders.borderColor,
+    },
+    boxInfo: {
+        margin: 10,
+        padding: 20,
+        backgroundColor: theme.colors.BoxBackground,
+        borderWidth: theme.borders.borderWidth,
+        borderRadius: theme.borders.borderRadius,
+        borderColor: theme.borders.borderColor,
     },
 });
 

@@ -6,6 +6,8 @@ import theme from "../../theme";
 import useDatabase from "../../hooks/useDatabase";
 import { type IDaysActivity, type IInfoLogs, type IUserExerciseNameActivity } from "../../interfaces";
 import Grapth from "../Tools/Graph";
+import MaterialIcons from "@expo/vector-icons/build/MaterialIcons";
+import Feather from "@expo/vector-icons/build/Feather";
 
 interface PageState {
     id: number;
@@ -108,11 +110,9 @@ const OnePageInfo = (): ReactElement => {
         <View style={styles.container}>
             <View style={styles.headerBox}>
                 
-                <View style={{flexDirection: "row", alignItems: "center"}}>
-                    <Link to="/infomainpage" style={styles.back} underlayColor={theme.colors.CancelButtonPressed}>
-                        <Text fontWeight="bold" color="white">
-                            {"<"}
-                        </Text>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                    <Link to="/infomainpage" style={styles.back} underlayColor={theme.colors.WhiteBoxPressed}>
+                        <MaterialIcons name="arrow-back-ios-new" size={14} color="white" />
                     </Link>
                     <Text fontWeight="bold" style={{ fontSize: 25, flexShrink: 1 }}>{infoGoal[0]?.name}</Text>
                 </View>
@@ -178,7 +178,10 @@ const OnePageInfo = (): ReactElement => {
                         style={[styles.boxInfo, { backgroundColor: theme.colors.deleteButton }]}
                         onPress={onDeleteLastActivity}
                     >
-                        <Text color="white">Delete last activity</Text>
+                        <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center" }}>
+                            <Feather name="trash-2" size={18} color="white" /> 
+                            <Text color="white"> Delete last activity </Text>
+                        </View>
                     </Pressable>
 
                     <View style={{ marginTop: "20%", flexDirection: "row" }}>
@@ -187,7 +190,10 @@ const OnePageInfo = (): ReactElement => {
                             onPress={() => { setSure(!sure); }}
                         >
 
-                            {!sure && <Text color="white">Delete exercise and exercises data?</Text>}
+                            {!sure &&   <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center" }}>
+                                            <Feather name="trash-2" size={18} color="white" /> 
+                                            <Text color="white"> Delete exercise and exercises data?</Text>
+                                        </View>}
                             {sure && <Text color="white">Cancel</Text>}
                         </Pressable>
 
@@ -221,7 +227,7 @@ const OnePageInfo = (): ReactElement => {
                                         onDeleteExactId(i.id);
                                     }}
                                 >
-                                    <Text color="white">Delete</Text>
+                                    <Text color="white">   <Feather name="trash-2" size={16} color="white" />   </Text>
                                 </Pressable>
                             </View>
                         );
@@ -285,7 +291,6 @@ const styles = StyleSheet.create({
     },
     boxInfo: {
         alignSelf: "flex-start",
-        justifyContent: "center",
         margin: 10,
         padding: 15,
         backgroundColor: theme.colors.BoxBackground,

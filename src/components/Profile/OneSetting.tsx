@@ -156,7 +156,6 @@ const styles = StyleSheet.create({
         borderRadius: theme.borders.borderRadius,
         borderColor: theme.borders.borderColor,
         padding: 15,
-        justifyContent: "center",
         alignItems: "center",
         marginTop: 8,
     },

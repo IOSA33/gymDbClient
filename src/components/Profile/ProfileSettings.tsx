@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-native";
 import theme from "../../theme";
 import useDatabase from "../../hooks/useDatabase";
 import { type IDefaultData } from "../../interfaces";
+import Feather from "@expo/vector-icons/build/Feather";
 
 const ProfileSettings = (): ReactElement => {
     const { getAllDataDefault, deleteDataAll } = useDatabase();
@@ -107,7 +108,10 @@ const ProfileSettings = (): ReactElement => {
                     style={[styles.boxInfo, { backgroundColor: theme.colors.deleteButton }]}
                     onPress={onDelete}
                 >
-                    <Text color="white"> Delete all data! </Text>
+                    <View style={{ flexDirection: "row", alignItems: "center" }}>
+                        <Feather name="trash-2" size={20} color="white" /> 
+                        <Text color="white"> Delete all data!</Text> 
+                    </View>
                 </Pressable>
 
             </View>
@@ -139,10 +143,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
     boxInfo: {
-        fontSize: 20,
-        fontWeight: "bold",
         alignSelf: "flex-start",
-        justifyContent: "center",
         margin: 10,
         padding: 20,
         backgroundColor: theme.colors.BoxBackground,
