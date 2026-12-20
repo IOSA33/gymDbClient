@@ -47,7 +47,7 @@ const Profile = (): ReactElement => {
                     <View style={styles.header}>
                         <Text style={styles.title}>Welcome there </Text>
                         <Link to="/settings" style={styles.settingsButton} underlayColor={theme.colors.WhiteBoxPressed}>
-                            <Ionicons name="settings-outline" size={22} color={theme.colors.MainButtonBackground} />
+                            <Ionicons name="settings-outline" size={22} color="white" />
                         </Link>
                     </View>
 
@@ -139,13 +139,12 @@ const styles = StyleSheet.create({
     },
     settingsButton: {
         borderWidth: theme.borders.borderWidth,
-        backgroundColor: theme.colors.AppBarBackground,
+        backgroundColor: theme.colors.MainButtonBackground,
         borderColor: theme.borders.borderColor,
         borderRadius: theme.borders.borderRadiusMax,
         alignItems: "center",
         justifyContent: "center",
-        padding: 11,
-        paddingHorizontal: 15,
+        padding: 13,
         marginLeft: "auto",
     },
     basicInformationContainer: {

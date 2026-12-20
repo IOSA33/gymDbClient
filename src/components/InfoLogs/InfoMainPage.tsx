@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
         borderRadius: theme.borders.borderRadius,
         backgroundColor: theme.colors.BoxBackground,
         borderWidth: theme.borders.borderWidth,
-        padding: 10,
+        padding: 9,
         marginTop: 11,
     },
     buttonBox: {

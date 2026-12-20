@@ -25,7 +25,7 @@ const Main = (): ReactElement => {
         <View style={styles.container}>
             <View style={styles.content}>
                 <View style={{ paddingBottom: insets.bottom, backgroundColor: "white" }}></View>
-                <Text fontSize="subheading" fontWeight="bold" style={{ backgroundColor: "white", paddingLeft: 13, paddingBottom: 5 }}>Gym Db.</Text>
+                <Text fontSize="subheading" fontWeight="bold" style={{ backgroundColor: "white", paddingLeft: 13, paddingBottom: 5 }}>Gymdb.</Text>
                 <SafeAreaView style={styles.safeArea} edges={[]}>
                     <View style={styles.ContentInsafeArea}>
                         <SQLiteProvider databaseName="test.db" onInit={migrateDb}>
