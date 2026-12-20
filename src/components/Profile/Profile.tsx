@@ -54,7 +54,7 @@ const Profile = (): ReactElement => {
                     <Text fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 18, marginTop: 20 }}>Basic Information</Text>
 
                     <View style={styles.basicInformationContainer}>
-                        <Text style={{ marginVertical: 3, fontSize: 15 }}>
+                        <Text style={{ marginVertical: 8, margin: 6, fontSize: 15 }}>
                             Height:
                             {" "}
                             {info[0]?.height ?? 0}
@@ -62,7 +62,7 @@ const Profile = (): ReactElement => {
                             cm
                         </Text>
 
-                        <Pressable style={{ flexDirection: "row", marginVertical: 3 }} onPress={() => { setShowWeightGraph(!showWeightGraph); }}>
+                        <Pressable style={{ flexDirection: "row", marginVertical: 8, margin: 6, }} onPress={() => { setShowWeightGraph(!showWeightGraph); }}>
                             <Text style={{ fontSize: 15 }}>
                                 Weight:
                                 {" "}
@@ -80,7 +80,7 @@ const Profile = (): ReactElement => {
                         {showWeightGraph
                             && <Grapth data={dataForGraph[0]?.activity.map((j) => { return { x: new Date(j.day).getTime(), y: j.doneByDay }; }) ?? []} />}
 
-                        <Text style={{ marginVertical: 3, fontSize: 15 }}>
+                        <Text style={{ marginVertical: 8, margin: 6, fontSize: 15 }}>
                             BMI:
                             {" "}
                             {calculateBmi}
@@ -89,7 +89,7 @@ const Profile = (): ReactElement => {
 
                     <Text fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 18, marginTop: 25 }}>Look Activity</Text>
                     
-                    <View style={{}}>
+                    <View>
                         <ActivityMapNew />
                     </View>
                 </View>

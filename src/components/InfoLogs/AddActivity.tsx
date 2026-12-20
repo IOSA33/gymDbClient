@@ -10,6 +10,7 @@ import theme from "../../theme";
 import useDatabase from "../../hooks/useDatabase";
 import { type ChangeSetting, type FormInput, type FormOutput } from "../../interfaces";
 import { IChangeValue } from "../../schema/validationSchemas";
+import Ionicons from "@expo/vector-icons/build/Ionicons";
 
 const AddActivity = (): ReactElement => {
     const { control, handleSubmit, formState: { errors }, clearErrors, setValue, getValues } = useForm<FormInput, unknown, FormOutput>({
@@ -87,41 +88,76 @@ const AddActivity = (): ReactElement => {
                     </Text>
                 </View>
             </View>
-            <View style={styles.activityBox}>
 
-                <Text fontSize="subheading" fontWeight="bold">Actions</Text>
+            <Text fontSize="subheading" fontWeight="bold">Actions</Text>
 
-                <View style={styles.buttons}>
-                    {autoActivity.map(item => (
-                        <Pressable
-                            key={item}
-                            style={styles.boxInfo}
-                            onPress={() => {
-                                const n: number = item + Number(getValues("newValue"));
-
-                                setValue("newValue", n.toString(), {
-                                    shouldValidate: true,
-                                    shouldDirty: true,
-                                });
-                            }}
-                        >
-
-                            <Text>
-                                +
-                                {item}
-                            </Text>
-                        </Pressable>
-                    ))}
+            <View style={styles.buttons}>
+                {autoActivity.map(item => (
                     <Pressable
-                        style={[styles.boxInfo, { backgroundColor: "purple" }]}
-                        onPress={() => { setCustomTime(!customTime); }}
-                    >
-                        {!customTime && <Text color="white">date</Text>}
-                        {customTime && <Text color="white">date</Text>}
-                    </Pressable>
-                </View>
+                        key={item}
+                        style={styles.boxInfo}
+                        onPress={() => {
+                            const n: number = item + Number(getValues("newValue"));
 
-                <Text fontSize="subheading" fontWeight="bold">How much you did today?</Text>
+                            setValue("newValue", n.toString(), {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                            });
+                        }}
+                    >
+
+                        <Text>
+                            +
+                            {item}
+                        </Text>
+                    </Pressable>
+                ))}
+                <Pressable
+                    style={[styles.boxInfo, { backgroundColor: "purple" }]}
+                    onPress={() => { setCustomTime(!customTime); }}
+                >
+                    {!customTime && <View style={{ paddingHorizontal: 5 }}><Ionicons name="calendar-number-outline" size={18} color="white" /></View>}
+                    {customTime && <View style={{ paddingHorizontal: 5 }}><Ionicons name="calendar-number-outline" size={18} color="white" /></View>}
+                </Pressable>
+            </View>
+
+
+            {/* If user wants set custom time */}
+            {customTime && (
+                <View>
+                    <View>
+                        <View style={{ flexDirection: "row", alignItems: "center" }}>
+                            <Pressable
+                                style={styles.boxInfo}
+                                onPress={showDatepicker}
+                            >
+                                <Text>{date.toLocaleDateString()}</Text>
+                            </Pressable>
+                            <Pressable
+                                style={styles.boxInfo}
+                                onPress={showTimepicker}
+                            >
+                                <Text>{date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</Text>
+                            </Pressable>
+                        </View>
+                    </View>
+                    {show && (
+                        <DateTimePicker
+                            testID="dateTimePicker"
+                            value={date}
+                            mode={mode}
+                            is24Hour={true}
+                            onValueChange={(_event, selectedDate) => {
+                                setDate(selectedDate);
+                                setShow(false);
+                            }}
+                            onDismiss={() => { setShow(false); }}
+                        />
+                    )}
+                </View>
+            )}
+            <View style={styles.activityBox}>
+                <Text fontSize="subheading" fontWeight="bold" style={{ marginBottom: 3 }}>How much you did today?</Text>
 
                 {errors.newValue && <Text style={styles.error}>{errors.newValue.message}</Text>}
                 <View style={styles.inputContainer}>
@@ -143,7 +179,7 @@ const AddActivity = (): ReactElement => {
                     />
                 </View>
 
-                <View style={{ flexDirection: "row", marginTop: 10, gap: 10 }}>
+                <View style={{ flexDirection: "row", marginTop: 10, gap: 10, alignItems: "center", justifyContent: "center" }}>
                     <Link to="/loginfo" style={styles.back} underlayColor={theme.colors.CancelButtonPressed}>
                         <Text color="white">Cancel</Text>
                     </Link>
@@ -156,41 +192,6 @@ const AddActivity = (): ReactElement => {
                         <Text color="white">Add activity</Text>
                     </Pressable>
                 </View>
-
-                {/* If user wants set custom time */}
-                {customTime && (
-                    <View>
-                        <View>
-                            <View style={{ flexDirection: "row", alignItems: "center", borderWidth: theme.borders.borderWidth, borderColor: theme.borders.borderColor, borderRadius: 8, padding: 10, marginTop: 10 }}>
-                                <Pressable
-                                    style={styles.dateButton}
-                                    onPress={showDatepicker}
-                                >
-                                    <Text color="white">{date.toLocaleDateString()}</Text>
-                                </Pressable>
-                                <Pressable
-                                    style={styles.dateButton}
-                                    onPress={showTimepicker}
-                                >
-                                    <Text color="white">{date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</Text>
-                                </Pressable>
-                            </View>
-                        </View>
-                        {show && (
-                            <DateTimePicker
-                                testID="dateTimePicker"
-                                value={date}
-                                mode={mode}
-                                is24Hour={true}
-                                onValueChange={(_event, selectedDate) => {
-                                    setDate(selectedDate);
-                                    setShow(false);
-                                }}
-                                onDismiss={() => { setShow(false); }}
-                            />
-                        )}
-                    </View>
-                )}
             </View>
         </View>
     );
@@ -217,18 +218,6 @@ const styles = StyleSheet.create({
         padding: 10,
         marginRight: 5,
     },
-    back: {
-        flex: 2,
-        fontWeight: "bold",
-        alignSelf: "flex-start",
-        justifyContent: "center",
-        margin: 10,
-        padding: 20,
-        backgroundColor: theme.colors.MainButtonBackground,
-        borderWidth: theme.borders.borderWidth,
-        borderRadius: theme.borders.borderRadius,
-        borderColor: theme.borders.borderColor,
-    },
     error: {
         color: "red",
         marginTop: 2,
@@ -239,7 +228,7 @@ const styles = StyleSheet.create({
     activityBox: {
         flex: 1,
         justifyContent: "center",
-        marginBottom: 50,
+        marginBottom: 120,
     },
     inputContainer: {
         flexDirection: "row",
@@ -255,11 +244,23 @@ const styles = StyleSheet.create({
         fontSize: 15,
         backgroundColor: theme.colors.BoxBackground,
     },
-    button: {
-        flex: 8,
+    back: {
+        fontWeight: "bold",
+        alignSelf: "flex-start",
         justifyContent: "center",
-        margin: 10,
-        padding: 20,
+        marginVertical: 6,
+        padding: 15,
+        backgroundColor: theme.colors.CancelButton,
+        borderWidth: theme.borders.borderWidth,
+        borderRadius: theme.borders.borderRadiusMax,
+        borderColor: theme.borders.borderColor,
+    },
+    button: {
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+        marginVertical: 3,
+        padding: 18,
         backgroundColor: theme.colors.MainButtonBackground,
         borderWidth: theme.borders.borderWidth,
         borderRadius: theme.borders.borderRadius,
