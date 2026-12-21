@@ -8,7 +8,6 @@ import theme from "../../theme";
 import useDatabase from "../../hooks/useDatabase";
 import Grapth from "../Tools/Graph";
 import ActivityMapNew from "../Tools/ActivityMapNew";
-import Ionicons from "@expo/vector-icons/build/Ionicons";
 
 const Profile = (): ReactElement => {
     const { getAllDataDefault, getActivityWeight } = useDatabase();

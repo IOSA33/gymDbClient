@@ -12,6 +12,7 @@ const InfoMainPage = (): ReactElement => {
     const [info, setInfo] = useState<IInfoLogs[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [refresh, setRefresh] = useState<boolean>(false);
+    const [changeOrder, setChangeOrder] = useState<boolean>(false);
 
     useEffect(() => {
         const getData = async (): Promise<void> => {
@@ -37,8 +38,9 @@ const InfoMainPage = (): ReactElement => {
                     <Feather name="search" size={16} color="black" />
                 </Pressable>
 
-                <Pressable style={[styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]}>
-                    <MaterialIcons name="swap-vert" size={18} color="black" />
+                <Pressable  onPress={() => { setChangeOrder(!changeOrder) }} style={[styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]}>
+                    {!changeOrder && <MaterialIcons name="swap-vert" size={18} color="black" />}
+                    {changeOrder && <Text>Save</Text>}
                 </Pressable>
 
                 <Link to="/addnewactivity" style={[styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]} underlayColor="#d37799">

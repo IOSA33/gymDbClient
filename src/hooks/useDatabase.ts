@@ -9,13 +9,13 @@ const useDatabase = () => {
     const setDefaultData = async (): Promise<void> => {
         await db.withTransactionAsync(async () => {
             await db.execAsync(`
-                INSERT OR IGNORE INTO userExercises (name) 
+                INSERT OR IGNORE INTO userExercises (name, order_id)
                 VALUES 
-                ('push-ups'),
-                ('pull-ups'),
-                ('Water consumed today'),
-                ('sit-ups'),
-                ('Went for a run today');
+                ('push-ups', 2),
+                ('pull-ups', 3),
+                ('Water consumed today', 1),
+                ('sit-ups', 4),
+                ('Went for a run today', 5);
             `);
             await db.execAsync(`
                 INSERT OR IGNORE INTO userExercisesGoals (exercise_id, goal)
@@ -144,6 +144,7 @@ const useDatabase = () => {
                 WHERE date(created_at, 'localtime') = date('now', 'localtime')
                 GROUP BY exercise_id
             ) w ON w.exercise_id = userExercises.id
+            ORDER BY userExercises.order_id ASC
         `);
         return allRows;
     }, [db]);

@@ -151,7 +151,8 @@ const migrateDb = async (db: SQLiteDatabase): Promise<void> => {
         PRAGMA journal_mode = WAL;
         CREATE TABLE IF NOT EXISTS userExercises (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL UNIQUE
+            name TEXT NOT NULL UNIQUE,
+            order_id INTEGER NOT NULL UNIQUE
         );
     `);
 
