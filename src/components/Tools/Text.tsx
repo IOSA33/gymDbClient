@@ -4,7 +4,7 @@ import { type ReactElement } from "react";
 
 const styles = StyleSheet.create({
     text: {
-        color: theme.colors.textPrimaryGray,
+        color: theme.colors.textPrimaryDarkGray,
         fontSize: theme.fontSizes.body,
         fontFamily: theme.fonts.main,
         fontWeight: theme.fontWeights.normal,

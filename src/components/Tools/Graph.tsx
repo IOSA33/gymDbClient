@@ -34,11 +34,13 @@ const formatFullDate = (timestamp: number): string => {
 };
 
 // Was adapted for the application needs
-const Grapth = ({ data, width = 320, height = 100, padding = 20, pxPerDay = 14, minGap = 12, maxGap = 100, labelWidth = 36 }: Props): ReactElement => {
+// CHANGED: width removed from destructuring (replaced by measured viewWidth)
+const Grapth = ({ data, height = 100, padding = 20, pxPerDay = 14, minGap = 12, maxGap = 100, labelWidth = 36 }: Props): ReactElement => {
     const scrollRef = useRef<ScrollView>(null);
     const didInitialScroll = useRef(false);
     const scrollX = useRef(0);
-    const [viewWidth, setViewWidth] = useState(width);
+    const contentW = useRef(0); // CHANGED
+    const [viewWidth, setViewWidth] = useState(0); // CHANGED: was useState(width)
     const [selected, setSelected] = useState<number | null>(null);
 
     const chartData: Point[] = useMemo(() => {
@@ -58,7 +60,7 @@ const Grapth = ({ data, width = 320, height = 100, padding = 20, pxPerDay = 14, 
     }, [chartData, pxPerDay, minGap, maxGap]);
 
     const contentWidth = positions[positions.length - 1];
-    const chartWidth = Math.max(width, padding * 2 + contentWidth);
+    const chartWidth = Math.max(viewWidth, padding * 2 + contentWidth); // CHANGED: was Math.max(width, ...)
     const canScroll = chartWidth > viewWidth;
 
     const maxY = Math.max(...chartData.map(p => p.y));
@@ -90,6 +92,14 @@ const Grapth = ({ data, width = 320, height = 100, padding = 20, pxPerDay = 14, 
         scrollRef.current?.scrollTo({ x: target, animated: true });
     };
 
+    // CHANGED: initial scroll to the end only when the width is known and there is something to scroll
+    const tryInitialScroll = (vw: number, cw: number): void => {
+        if (!didInitialScroll.current && vw > 0 && cw > vw) {
+            scrollRef.current?.scrollToEnd({ animated: false });
+            didInitialScroll.current = true;
+        }
+    };
+
     const renderTooltip = (): ReactElement | null => {
         if (selected === null || !chartData[selected]) return null;
         const p = chartData[selected];
@@ -111,18 +121,24 @@ const Grapth = ({ data, width = 320, height = 100, padding = 20, pxPerDay = 14, 
     };
 
     return (
-        <View onLayout={(e: LayoutChangeEvent) => { setViewWidth(e.nativeEvent.layout.width); }}>
+        <View
+            onLayout={(e: LayoutChangeEvent) => {
+                // CHANGED: also try the initial scroll once the width is measured
+                const w = e.nativeEvent.layout.width;
+                setViewWidth(w);
+                tryInitialScroll(w, contentW.current);
+            }}
+        >
             <ScrollView
                 ref={scrollRef}
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 scrollEventThrottle={16}
                 onScroll={(e) => { scrollX.current = e.nativeEvent.contentOffset.x; }}
-                onContentSizeChange={() => {
-                    if (!didInitialScroll.current) {
-                        scrollRef.current?.scrollToEnd({ animated: false });
-                        didInitialScroll.current = true;
-                    }
+                onContentSizeChange={(w) => {
+                    // CHANGED: remember content width and use the guarded scroll
+                    contentW.current = w;
+                    tryInitialScroll(viewWidth, w);
                 }}
             >
                 <Svg width={chartWidth} height={height} onPress={() => { setSelected(null); }}>

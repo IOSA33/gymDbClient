@@ -89,8 +89,6 @@ const AddActivity = (): ReactElement => {
                 </View>
             </View>
 
-            <Text fontSize="subheading" fontWeight="bold">Actions</Text>
-
             <View style={styles.buttons}>
                 {autoActivity.map(item => (
                     <Pressable
@@ -157,40 +155,42 @@ const AddActivity = (): ReactElement => {
                 </View>
             )}
             <View style={styles.activityBox}>
-                <Text fontSize="subheading" fontWeight="bold" style={{ marginBottom: 3 }}>How much you did today?</Text>
+                <Text fontSize="subheading" fontWeight="bold" style={{ marginBottom: 10 }}>How much you did today?</Text>
 
-                {errors.newValue && <Text style={styles.error}>{errors.newValue.message}</Text>}
-                <View style={styles.inputContainer}>
-                    <Controller
-                        control={control}
-                        name="newValue"
-                        rules={{ required: true }}
-                        render={({ field: { onChange, onBlur, value } }) => (
-                            <TextInput
-                                style={styles.input}
-                                placeholder="Activity"
-                                placeholderTextColor="#373737"
-                                onBlur={onBlur}
-                                onChangeText={onChange}
-                                value={value}
-                                keyboardType="decimal-pad"
-                            />
-                        )}
-                    />
-                </View>
+                <View style={{ marginHorizontal: 10 }}>
+                    {errors.newValue && <Text style={styles.error}>{errors.newValue.message}</Text>}
+                    <View style={styles.inputContainer}>
+                        <Controller
+                            control={control}
+                            name="newValue"
+                            rules={{ required: true }}
+                            render={({ field: { onChange, onBlur, value } }) => (
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Activity"
+                                    placeholderTextColor="#373737"
+                                    onBlur={onBlur}
+                                    onChangeText={onChange}
+                                    value={value}
+                                    keyboardType="decimal-pad"
+                                />
+                            )}
+                        />
+                    </View>
 
-                <View style={{ flexDirection: "row", marginTop: 10, gap: 10, alignItems: "center", justifyContent: "center" }}>
-                    <Link to="/loginfo" style={styles.back} underlayColor={theme.colors.CancelButtonPressed}>
-                        <Text color="white">Cancel</Text>
-                    </Link>
-                    <Pressable
-                        style={styles.button}
-                        onPress={() => {
-                            void handleSubmit(onSubmit)();
-                        }}
-                    >
-                        <Text color="white">Add activity</Text>
-                    </Pressable>
+                    <View style={{ flexDirection: "row", marginTop: 10, gap: 10, alignItems: "center", justifyContent: "center" }}>
+                        <Link to="/loginfo" style={styles.back} underlayColor={theme.colors.CancelButtonPressed}>
+                            <Text color="white">Cancel</Text>
+                        </Link>
+                        <Pressable
+                            style={styles.button}
+                            onPress={() => {
+                                void handleSubmit(onSubmit)();
+                            }}
+                        >
+                            <Text color="white">Add activity</Text>
+                        </Pressable>
+                    </View>
                 </View>
             </View>
         </View>
@@ -210,25 +210,18 @@ const styles = StyleSheet.create({
         borderColor: theme.borders.borderColor,
         backgroundColor: theme.colors.BoxBackground,
     },
-    dateButton: {
-        borderWidth: theme.borders.borderWidth,
-        borderRadius: theme.borders.borderRadius,
-        borderColor: theme.borders.borderColor,
-        backgroundColor: "#637add",
-        padding: 10,
-        marginRight: 5,
-    },
     error: {
         color: "red",
         marginTop: 2,
     },
     buttons: {
         flexDirection: "row",
+        justifyContent: "space-between",
     },
     activityBox: {
         flex: 1,
         justifyContent: "center",
-        marginBottom: 120,
+        marginBottom: 130,
     },
     inputContainer: {
         flexDirection: "row",
@@ -240,7 +233,7 @@ const styles = StyleSheet.create({
         borderWidth: theme.borders.borderWidth,
         borderColor: theme.borders.borderColor,
         borderRadius: theme.borders.borderRadius,
-        padding: 15,
+        padding: 18,
         fontSize: 15,
         backgroundColor: theme.colors.BoxBackground,
     },
@@ -249,7 +242,7 @@ const styles = StyleSheet.create({
         alignSelf: "flex-start",
         justifyContent: "center",
         marginVertical: 6,
-        padding: 15,
+        padding: 18,
         backgroundColor: theme.colors.CancelButton,
         borderWidth: theme.borders.borderWidth,
         borderRadius: theme.borders.borderRadiusMax,

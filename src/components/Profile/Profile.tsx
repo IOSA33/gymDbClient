@@ -44,55 +44,69 @@ const Profile = (): ReactElement => {
         <View style={styles.seperateViews}>
             <ScrollView contentContainerStyle={{ paddingBottom: 200 }} showsVerticalScrollIndicator={false}>
                 <View>
+
+                    {/* Header */}
                     <View style={styles.header}>
-                        <Text style={styles.title}>Welcome there </Text>
+                        <Text style={styles.title}>Welcome </Text>
                         <Link to="/settings" style={styles.settingsButton} underlayColor={theme.colors.WhiteBoxPressed}>
-                            <Ionicons name="settings-outline" size={22} color="white" />
+                            <Text color="white">Settings</Text>
                         </Link>
                     </View>
 
-                    <Text fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 18, marginTop: 20 }}>Basic Information</Text>
+                    {/* Part 1 */}
+                    <View>
+                        <Text fontSize="subheading" style={{ marginBottom: 14, marginTop: 16 }}>Basic Information</Text>
 
-                    <View style={styles.basicInformationContainer}>
-                        <Text style={{ marginVertical: 8, margin: 6, fontSize: 15 }}>
-                            Height:
-                            {" "}
-                            {info[0]?.height ?? 0}
-                            {" "}
-                            cm
-                        </Text>
-
-                        <Pressable style={{ flexDirection: "row", marginVertical: 8, margin: 6, }} onPress={() => { setShowWeightGraph(!showWeightGraph); }}>
-                            <Text style={{ fontSize: 15 }}>
-                                Weight:
+                        <View style={styles.basicInformationContainer}>
+                            <Text style={{ marginVertical: 6, margin: 6, fontSize: 15 }}>
+                                Height:
                                 {" "}
-                                {info[0]?.weight ?? 0}
+                                {info[0]?.height ?? 0}
                                 {" "}
-                                kg
+                                cm
                             </Text>
 
-                            <View style={{ marginLeft: "auto", marginRight: 5 }}>
-                                {!showWeightGraph && <Text fontWeight="bold">Show Graph</Text>}
-                                {showWeightGraph && <Text fontWeight="bold">Close</Text> }
-                            </View>
-                        </Pressable>
+                            <Pressable style={{ flexDirection: "row", marginVertical: 6, marginBottom: 7, margin: 6, }} onPress={() => { setShowWeightGraph(!showWeightGraph); }}>
+                                <Text style={{ fontSize: 15 }}>
+                                    Weight:
+                                    {" "}
+                                    {info[0]?.weight ?? 0}
+                                    {" "}
+                                    kg
+                                </Text>
 
-                        {showWeightGraph
-                            && <Grapth data={dataForGraph[0]?.activity.map((j) => { return { x: new Date(j.day).getTime(), y: j.doneByDay }; }) ?? []} />}
+                                <View style={{ marginLeft: "auto", marginRight: 5 }}>
+                                    {!showWeightGraph && <Text>Show Graph</Text>}
+                                    {showWeightGraph && <Text>Close</Text> }
+                                </View>
+                            </Pressable>
 
-                        <Text style={{ marginVertical: 8, margin: 6, fontSize: 15 }}>
-                            BMI:
-                            {" "}
-                            {calculateBmi}
-                        </Text>
+                            {showWeightGraph
+                                && 
+                                <View style={{padding: 10}}>
+                                    <Grapth data={dataForGraph[0]?.activity.map((j) => { return { x: new Date(j.day).getTime(), y: j.doneByDay }; }) ?? []} />
+                                </View>
+                            }
+
+                            <Text style={{ marginVertical: 6, margin: 6, fontSize: 15 }}>
+                                BMI:
+                                {" "}
+                                {calculateBmi}
+                            </Text>
+                        </View>
                     </View>
 
-                    <Text fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 18, marginTop: 25 }}>Look Activity</Text>
-                    
+                    {/* Part 2 */}
                     <View>
-                        <ActivityMapNew />
+                        <Text fontSize="subheading" style={{ marginBottom: 14, marginTop: 20 }}>Look Activity</Text>
+                    
+                        <View style={{ margin: 10 }}>
+                            <ActivityMapNew />
+                        </View>
                     </View>
                 </View>
+
+
             </ScrollView>
 
             <Link to="/loginfo" underlayColor={theme.colors.MainButtonBackgroundPressed} style={styles.addActivityButton}>
@@ -104,13 +118,8 @@ const Profile = (): ReactElement => {
 
 const styles = StyleSheet.create({
     title: {
-        fontSize: 26,
+        fontSize: 27,
         fontWeight: "bold",
-    },
-    buttonBoxNotMargin: {
-        borderColor: theme.borders.borderColor,
-        borderRadius: theme.borders.borderRadius,
-        backgroundColor: "",
     },
     seperateViews: {
         flex: 1,
@@ -152,6 +161,7 @@ const styles = StyleSheet.create({
         borderColor: theme.borders.borderColor,
         padding: 5,
         paddingLeft: 10,
+        margin: 10,
         borderRadius: theme.borders.borderRadius,
         backgroundColor: theme.colors.BoxBackground,
     },
