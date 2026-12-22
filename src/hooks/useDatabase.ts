@@ -42,7 +42,7 @@ const useDatabase = () => {
     const addDataWeight = async (weight: number): Promise<void> => {
         if (weight <= 0) throw new Error("Weight cant be negative.");
 
-        await db.runAsync(`INSERT OR IGNORE INTO userExercises (name) VALUES (?)`, ["weight"]);
+        await db.runAsync(`INSERT OR IGNORE INTO userExercises (name, order_id) VALUES (?, (SELECT COALESCE(MAX(order_id), 0) + 1 FROM userExercises))`, ["weight"]);
         await db.runAsync(
             `INSERT INTO userWorkouts (exercise_id, reps_or_value)
             VALUES ((SELECT id FROM userExercises WHERE name = 'weight'), ?)`,
@@ -378,7 +378,7 @@ const useDatabase = () => {
     const deleteExercise = async (id: number): Promise<void> => {
         await db.withTransactionAsync(async () => {
             const row = await db.getFirstAsync<{ order_id: number }>(`
-                SELECT order_id FROM buttons WHERE id = ?
+                SELECT order_id FROM userExercises WHERE id = ?
             `, id);
 
             if (!row) return;
