@@ -8,11 +8,11 @@ import { Link } from "react-router-native";
 import theme from "../../theme";
 
 const InfoMainPage = (): ReactElement => {
-    const { getALLExercisesByNameGoalDone, setDefaultData } = useDatabase();
+    const { getALLExercisesByNameGoalDone, setDefaultData, updateOrder } = useDatabase();
     const [info, setInfo] = useState<IInfoLogs[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [refresh, setRefresh] = useState<boolean>(false);
-    const [changeOrder, setChangeOrder] = useState<boolean>(false);
+    const [changeOrderBool, setChangeOrderBool] = useState<boolean>(false);
 
     useEffect(() => {
         const getData = async (): Promise<void> => {
@@ -29,6 +29,37 @@ const InfoMainPage = (): ReactElement => {
         void getData();
     }, [getALLExercisesByNameGoalDone, refresh]);
 
+
+    const changeOrder = async (id: number, where: string) => {
+        let objectIdInList: IInfoLogs | undefined = info.find(i => i.id === id);
+
+        if (!objectIdInList || !objectIdInList.id) return;
+        
+        if (where === "up") {
+            if(objectIdInList.order_id === 1) return;
+            let prevObject: IInfoLogs | undefined = info.find(i => objectIdInList.order_id - 1 === i.order_id )
+            if (!prevObject || !prevObject.id) return;
+            
+            objectIdInList.order_id - 1;
+            prevObject.order_id + 1;
+
+            await updateOrder(objectIdInList.id, prevObject.id, objectIdInList.order_id, prevObject.order_id);
+            setRefresh(!refresh);
+        }
+        if (where === "down") {
+            if(objectIdInList.order_id > info.length) return;
+
+            let prevObject: IInfoLogs | undefined = info.find(i => objectIdInList.order_id + 1 === i.order_id )
+            if (!prevObject || !prevObject.id) return;
+            
+            objectIdInList.order_id + 1;
+            prevObject.order_id - 1;
+
+            await updateOrder(objectIdInList.id, prevObject.id, objectIdInList.order_id, prevObject.order_id);
+            setRefresh(!refresh);
+        }
+    };
+
     return (
         <View style={styles.container}>
             <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -38,9 +69,9 @@ const InfoMainPage = (): ReactElement => {
                     <Feather name="search" size={16} color="black" />
                 </Pressable>
 
-                <Pressable  onPress={() => { setChangeOrder(!changeOrder) }} style={[styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]}>
-                    {!changeOrder && <MaterialIcons name="swap-vert" size={18} color="black" />}
-                    {changeOrder && <Text>Save</Text>}
+                <Pressable  onPress={() => { setChangeOrderBool(!changeOrderBool) }} style={[styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]}>
+                    {!changeOrderBool && <MaterialIcons name="swap-vert" size={18} color="black" />}
+                    {changeOrderBool && <Text>Done</Text>}
                 </Pressable>
 
                 <Link to="/addnewactivity" style={[styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]} underlayColor="#d37799">
@@ -92,7 +123,17 @@ const InfoMainPage = (): ReactElement => {
                                         {i.done}
                                     </Text>
                                 </View>
-                                {/* {i.done >= i.goal ? <Text style={{ marginLeft: "auto", color: "#2563EB" }} fontWeight="bold">Great Job!</Text> : ""} */}
+                                {changeOrderBool === true && <View style={{ marginLeft: "auto" }}>
+                                    <Pressable onPress={async () => await changeOrder(i.id as number, "up")} style={({ pressed }) => [styles.buttonsUpDown, pressed && { backgroundColor: theme.colors.WhiteBoxPressed }, {  marginBottom: 9 }]}>
+                                        <Feather name="arrow-up" size={24} color="white" />
+                                    </Pressable>
+                                    <Pressable onPress={async () => await changeOrder(i.id as number, "down")} style={({ pressed }) => [styles.buttonsUpDown, pressed && { backgroundColor: theme.colors.WhiteBoxPressed }]}>
+                                        <Feather name="arrow-down" size={24} color="white" />
+                                    </Pressable>
+                                </View>}
+
+
+                                {changeOrderBool === false && i.done >= i.goal ? <Text style={{ marginLeft: "auto", color: "#2563EB" }} fontWeight="bold">Great Job!</Text> : ""}
                             </View>
                         </Link>
                     );
@@ -114,6 +155,7 @@ const styles = StyleSheet.create({
         borderWidth: theme.borders.borderWidth,
         padding: 9,
         marginTop: 11,
+        marginHorizontal: 5,
     },
     buttonBox: {
         padding: 10,
@@ -124,6 +166,14 @@ const styles = StyleSheet.create({
         justifyContent: "center",
         margin: 3,
     },
+    buttonsUpDown: {
+        padding: 6,
+        alignItems: "center",
+        justifyContent: "center",
+        borderWidth: theme.borders.borderWidth,
+        borderRadius: theme.borders.borderRadiusMax,
+        backgroundColor: theme.colors.WhiteBoxPressed
+    }
 });
 
 export default InfoMainPage;

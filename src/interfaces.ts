@@ -18,6 +18,7 @@ export interface IInfoLogs {
     name: string;
     goal: number;
     done: number;
+    order_id: number;
 };
 
 export interface IDefaultData {

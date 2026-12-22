@@ -90,7 +90,10 @@ const useDatabase = () => {
     const addExerciseAndGoal = async (exercise: string, goal: number): Promise<void> => {
         if (!exercise || goal <= 0) throw new Error("Define some exercise or value more than 0.");
 
-        await db.runAsync(`INSERT OR IGNORE INTO userExercises (name) VALUES (?)`, [exercise]);
+        await db.runAsync(`
+            INSERT OR IGNORE INTO userExercises (name, order_id)
+            VALUES (?, (SELECT COALESCE(MAX(order_id), 0) + 1 FROM userExercises))
+        `, exercise);
 
         await changeGoals(exercise, goal);
     };
@@ -118,6 +121,24 @@ const useDatabase = () => {
         `, new_name, exercise_id);
     };
 
+    const updateOrder = async (exercise_id: number, neighbor_id: number, orderNumberExercise: number, orderNumberNeighbor: number): Promise<void> => {
+        if (!exercise_id || !neighbor_id || !orderNumberExercise || !orderNumberNeighbor) return;
+
+        await db.withTransactionAsync(async () => {
+            await db.runAsync(`
+                UPDATE userExercises SET order_id = ? WHERE id = ?
+            `, -1, exercise_id);
+
+            await db.runAsync(`
+                UPDATE userExercises SET order_id = ? WHERE id = ?
+            `, orderNumberExercise, neighbor_id);
+
+            await db.runAsync(`
+                UPDATE userExercises SET order_id = ? WHERE id = ?
+            `, orderNumberNeighbor, exercise_id);
+        })
+    }
+
     const getAllDataDefault = useCallback(async (): Promise<IDefaultData[]> => {
         const allRows = await db.getAllAsync<IDefaultData>("SELECT * FROM userDefaultStats");
         return allRows;
@@ -135,7 +156,7 @@ const useDatabase = () => {
 
     const getALLExercisesByNameGoalDone = useCallback(async (): Promise<IInfoLogs[]> => {
         const allRows = await db.getAllAsync<IInfoLogs>(`
-            SELECT userExercises.id, userExercises.name, g.goal, COALESCE(w.done, 0) AS done
+            SELECT userExercises.id, userExercises.name, g.goal, COALESCE(w.done, 0) AS done, userExercises.order_id
             FROM userExercises
             JOIN userExercisesGoals g ON g.exercise_id = userExercises.id
             LEFT JOIN (
@@ -151,7 +172,7 @@ const useDatabase = () => {
 
     const getOneExerciseByNameGoalDone = useCallback(async (id: number): Promise<IInfoLogs[]> => {
         const allRows = await db.getAllAsync<IInfoLogs>(`
-            SELECT userExercises.id, userExercises.name, g.goal, COALESCE(w.done, 0) AS done
+            SELECT userExercises.id, userExercises.name, g.goal, COALESCE(w.done, 0) AS done, userExercises.order_id
             FROM userExercises
             JOIN userExercisesGoals g ON g.exercise_id = userExercises.id
             LEFT JOIN (
@@ -355,10 +376,26 @@ const useDatabase = () => {
     };
 
     const deleteExercise = async (id: number): Promise<void> => {
-        await db.runAsync(`
-            DELETE FROM userExercises
-            WHERE id = ?
-        `, id);
+        await db.withTransactionAsync(async () => {
+            const row = await db.getFirstAsync<{ order_id: number }>(`
+                SELECT order_id FROM buttons WHERE id = ?
+            `, id);
+
+            if (!row) return;
+
+            await db.runAsync(`
+                DELETE FROM userExercises
+                WHERE id = ?
+            `, id);
+
+            await db.runAsync(`
+                UPDATE userExercises SET order_id = -(order_id - 1) WHERE order_id > ?
+            ` , row.order_id);
+
+            await db.runAsync(`
+                UPDATE userExercises SET order_id = -order_id WHERE order_id < 0
+            `);
+        });
         console.log("Exercise deleted successfully.");
     };
 
@@ -383,6 +420,7 @@ const useDatabase = () => {
         addExerciseAndGoal,
         changeGoals,
         changeExerciseName,
+        updateOrder,
         getAllDataDefault,
         getAllWorkouts,
         getAlluserInfoGoals,
