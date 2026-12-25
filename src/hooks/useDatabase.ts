@@ -344,6 +344,20 @@ const useDatabase = () => {
         return allRows;
     }, [db]);
 
+    const getAllActivityDaysByMonth = useCallback(async (year: number, month: number): Promise<IDays[]> => {
+        if (month > 12 || month <= 0) throw new Error(" Pass correct argument ");
+    
+        const year_month = `${year}-${month}`;
+
+        const allRows = await db.getAllAsync<IDays>(`
+            SELECT DISTINCT date(created_at, 'localtime') AS day
+            FROM userWorkouts
+            WHERE strftime('%Y-%m', created_at, 'localtime') = ?
+            ORDER BY day
+        `, year_month);
+        return allRows;
+    }, [db]);
+
     const getAllActivityDaysByExerciseId = useCallback(async (id: number): Promise<IDaysActivity[]> => {
         const allRows = await db.getAllAsync<IDaysActivity>(`
             SELECT userWorkouts.created_at AS day, userWorkouts.id, userWorkouts.reps_or_value AS done
@@ -430,6 +444,7 @@ const useDatabase = () => {
         getOneExerciseByNameGoalDone,
         getAllExercisesByNameActivity,
         getAllActivityDays,
+        getAllActivityDaysByMonth,
         getOneExercisesByIdActivity,
         getOneExercisesByNameActivity,
         getActivityWeight,

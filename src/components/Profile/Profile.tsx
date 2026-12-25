@@ -104,8 +104,7 @@ const Profile = (): ReactElement => {
                         </View>
                     </View>
                 </View>
-
-
+                
             </ScrollView>
 
             <Link to="/loginfo" underlayColor={theme.colors.MainButtonBackgroundPressed} style={styles.addActivityButton}>

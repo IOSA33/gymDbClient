@@ -1,18 +1,22 @@
-import { ReactElement, useState } from "react";
+import { ReactElement, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Calendar, CalendarProps } from "react-native-calendars";
 import theme from "../../theme";
+import useDatabase from "../../hooks/useDatabase";
+import { IDays } from "../../interfaces";
 
 type CalendarTheme = NonNullable<CalendarProps['theme']>;
 
 const calendarTheme = {
     backgroundColor: theme.colors.BoxBackground,
     calendarBackground: theme.colors.BoxBackground,
+
+    dayTextColor: theme.colors.textPrimaryGray,
     textSectionTitleColor: '#b6c1cd',
-    selectedDayBackgroundColor: '#00adf5',
     selectedDayTextColor: '#ffffff',
-    todayTextColor: '#00adf5',
-    dayTextColor: theme.colors.textPrimary,
+    monthTextColor: theme.colors.textPrimaryGray,
+    arrowColor: theme.colors.WhiteBoxPressed,
+
     'stylesheet.calendar.main': {
         week: {
             marginTop: 2,
@@ -24,23 +28,64 @@ const calendarTheme = {
     'stylesheet.day.basic': {
         base: {
             width: 30,
-            height: 30,
+            height: 38,
             alignItems: "center",
             justifyContent: "center",
+            borderRadius: theme.borders.borderRadius,
+        },
+        selected: {
+            borderRadius: theme.borders.borderRadius,
+        },
+        today: {
+            borderRadius: theme.borders.borderRadius,
         },
     },
 } as CalendarTheme;
 
 const ActivityMapNew = (): ReactElement => {
     const [selected, setSelected] = useState('');
+    const [days, setDays] = useState<IDays[]>([]);
+    const [month, setMonth] = useState<{year: number, month: number}>(() => {
+        const now = new Date();
+        return { year: now.getFullYear(), month: now.getMonth() + 1 };
+    });
+    const { getAllActivityDaysByMonth } = useDatabase();
+
+    useEffect(() => {
+        const getData = async () => {
+            try {
+                const result = await getAllActivityDaysByMonth(month.year, month.month);
+                setDays(result);
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        void getData();
+    }, [getAllActivityDaysByMonth, month])
+
+    const markedDates: NonNullable<CalendarProps['markedDates']> = {};
+    
+    days.forEach((i) => {
+        markedDates[i.day] = { selected: true, selectedColor: theme.colors.MainButtonBackground };
+    });
+
+    if (selected) {
+        markedDates[selected] = {
+            selected: true,
+            selectedColor: theme.colors.WhiteBoxPressed,
+            disableTouchEvent: true,
+        };
+    }
+
     return (
         <View style={styles.container}>
             <Calendar
                 style={styles.calendar}
                 onDayPress={(day) => setSelected(day.dateString)}
-                markedDates={{
-                    [selected]: { selected: true, disableTouchEvent: true },
-                }}
+                markedDates={markedDates}
+                onMonthChange={({ year, month }) => setMonth({ year, month })}
+                hideExtraDays
                 theme={calendarTheme}
             />
         </View>
@@ -56,6 +101,7 @@ const styles = StyleSheet.create({
     calendar: {
         borderRadius: theme.borders.borderRadius,
         overflow: 'hidden',
+        paddingBottom: 14,
     }
 });
 
