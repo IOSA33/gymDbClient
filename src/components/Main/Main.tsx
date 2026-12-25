@@ -44,9 +44,11 @@ const Main = (): ReactElement => {
 
                                 <Route
                                     path="/infomainpage"
-                                    element={
-                                        <InfoMainPage />
-                                    }
+                                    element={(
+                                        <Animated.View key="infomainpage" entering={FadeIn.duration(200)} exiting={FadeOutDown.duration(140)} style={{ flex: 1 }}>
+                                            <InfoMainPage />
+                                        </Animated.View>
+                                    )}
                                 />
 
                                 <Route

@@ -81,18 +81,24 @@ const InfoMainPage = (): ReactElement => {
                         keyboardType="default"
                     />}
 
-                    <Pressable onPress={() => { setPressedSearch(!pressedSearch); setSearch(""); }} style={[styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]}>
-                        {!pressedSearch && <Feather name="search" size={18} color="black" />}
-                        {pressedSearch && <MaterialIcons name="close" size={19} color="black" />}
-                    </Pressable>
+                    {!pressedSearch && <Pressable onPress={() => { setPressedSearch(!pressedSearch); setSearch(""); setChangeOrderBool(false); }} style={({ pressed }) => [styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }, pressed && { backgroundColor: theme.colors.WhiteBoxPressed }]}>
+                        <Feather name="search" size={18} color={theme.colors.textPrimaryGray} />
+                    </Pressable>}
 
-                    {!pressedSearch && <Pressable  onPress={() => { setChangeOrderBool(!changeOrderBool) }} style={[styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]}>
-                        {!changeOrderBool && <MaterialIcons name="swap-vert" size={18} color="black" />}
-                        {changeOrderBool && <Text>Done</Text>}
-                    </Pressable>
-    }
-                    {!pressedSearch && <Link to="/addnewactivity" style={[styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]} underlayColor="#d37799">
-                        <MaterialIcons name="add" size={18} color={theme.colors.MainButtonBackground} />
+                    {pressedSearch && <Pressable onPress={() => { setPressedSearch(!pressedSearch); setSearch(""); setChangeOrderBool(false); }} style={({ pressed }) => [styles.buttonBox, { backgroundColor: theme.colors.CancelButton, borderRadius: theme.borders.borderRadiusMax }, pressed && { backgroundColor: theme.colors.WhiteBoxPressed }]}>
+                        <MaterialIcons name="close" size={19} color="white" />
+                    </Pressable>}
+
+                    {!pressedSearch && !changeOrderBool && <Pressable onPress={() => { setChangeOrderBool(!changeOrderBool) }} style={({ pressed }) => [styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }, pressed && { backgroundColor: theme.colors.WhiteBoxPressed }]}>
+                        <MaterialIcons name="swap-vert" size={18} color={theme.colors.textPrimaryGray} />
+                    </Pressable>}
+
+                    {!pressedSearch && changeOrderBool && <Pressable onPress={() => { setChangeOrderBool(!changeOrderBool) }} style={({ pressed }) => [styles.buttonBox, { backgroundColor: theme.colors.CancelButton, borderRadius: theme.borders.borderRadiusMax }, pressed && { backgroundColor: theme.colors.WhiteBoxPressed }]}>
+                        <Text color="white">Done</Text>
+                    </Pressable>}
+                    
+                    {!pressedSearch && <Link to="/addnewactivity" style={[styles.buttonBox, { backgroundColor: theme.colors.MainButtonBackground, borderRadius: theme.borders.borderRadius }]} underlayColor="#d37799">
+                        <MaterialIcons name="add" size={18} color="white" />
                 </Link>}
                 </View>
             </View>
@@ -196,9 +202,9 @@ const styles = StyleSheet.create({
         padding: 10,
         flex: 1,
         minWidth: 0,
-        borderWidth: theme.borders.borderWidth,
+        borderWidth: 0.5,
         borderRadius: theme.borders.borderRadiusMax,
-        backgroundColor: theme.colors.WhiteBoxPressed
+        backgroundColor: theme.colors.BoxBackground,
     }
 });
 
