@@ -1,20 +1,24 @@
 import { type ReactElement, useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Link } from "react-router-native";
 
-import { type IUserExerciseNameActivity, type IDefaultData } from "../../interfaces";
+import { type IUserExerciseNameActivity, type IDefaultData, IDaysExercises } from "../../interfaces";
 import Text from "../Tools/Text";
 import theme from "../../theme";
 import useDatabase from "../../hooks/useDatabase";
 import Grapth from "../Tools/Graph";
 import ActivityMapNew from "../Tools/ActivityMapNew";
+import { Feather } from "@expo/vector-icons";
 
 const Profile = (): ReactElement => {
-    const { getAllDataDefault, getActivityWeight } = useDatabase();
+    const { getAllDataDefault, getActivityWeight, getAllActivityByDay, deleteOneActivityDayByExerciseId } = useDatabase();
     const [dataForGraph, setDataForGraph] = useState<IUserExerciseNameActivity[]>([]);
     const [info, setInfo] = useState<IDefaultData[]>([]);
-    const [refresh] = useState<boolean>(false);
+    const [refresh, setRefresh] = useState<boolean>(false);
     const [showWeightGraph, setShowWeightGraph] = useState<boolean>(false);
+
+    const [info1, setInfo1] = useState<IDaysExercises[]>([]);
+    const [selected, setSelected] = useState("");
 
     useEffect(() => {
         const getData = async (): Promise<void> => {
@@ -23,13 +27,18 @@ const Profile = (): ReactElement => {
                 setInfo(data);
                 const data1 = await getActivityWeight();
                 setDataForGraph(data1);
+
+                if (selected !== "") {
+                    const result1 = await getAllActivityByDay(selected);
+                    setInfo1(result1);
+                }
             } catch (e) {
                 console.error(e);
             }
         };
 
         void getData();
-    }, [getAllDataDefault, refresh, getActivityWeight]);
+    }, [getAllDataDefault, refresh, getActivityWeight, getAllActivityByDay, selected]);
 
     const calculateBmi = useMemo((): number => {
         const { height, weight } = info[0] ?? {};
@@ -39,11 +48,31 @@ const Profile = (): ReactElement => {
         return roundedNum;
     }, [info]);
 
+    const onDeleteExactId = (workoutId: number): void => {
+        Alert.alert(
+            "Delete this Workout",
+            "Are you sure you want to delete this Activity?",
+            [
+                {
+                    text: "Cancel",
+                    style: "cancel",
+                },
+                {
+                    text: "Delete",
+                    style: "destructive",
+                    onPress: async () => {
+                        await deleteOneActivityDayByExerciseId(workoutId);
+                        setRefresh(!refresh);
+                    },
+                },
+            ],
+        );
+    };
+
     return (
         <View style={styles.seperateViews}>
             <ScrollView contentContainerStyle={{ paddingBottom: 200 }} showsVerticalScrollIndicator={false}>
                 <View>
-
                     {/* Header */}
                     <View style={styles.header}>
                         <Text style={styles.title}>Welcome </Text>
@@ -100,11 +129,39 @@ const Profile = (): ReactElement => {
                         <Text fontSize="subheading" style={{ marginBottom: 14, marginTop: 20 }}>Look Activity</Text>
                     
                         <View style={{ margin: 10 }}>
-                            <ActivityMapNew />
+                            <ActivityMapNew selected={selected} setSelected={setSelected}/>
                         </View>
                     </View>
+
+                    {/* Part 3 */}
+                    <View>
+                        {info1.map((item) => (
+                            <View key={item.exercise_name}>
+                                <Text fontSize="subheading" style={{ marginBottom: 14, marginTop: 20 }}>{item.exercise_name}</Text>
+
+                                {item.info.map((i) => (
+                                    <View key={i.id} style={styles.activityItemBox}>
+                                        <Text>
+                                            {i.day}
+                                            ,
+                                            {" "}
+                                            {i.done}
+                                        </Text>
+                                        <Pressable
+                                            style={styles.activityItemBoxDelete}
+                                            onPress={() => {
+                                                onDeleteExactId(i.id);
+                                            }}
+                                        >
+                                            <Text color="white">   <Feather name="trash-2" size={16} color="white" />   </Text>
+                                        </Pressable>
+                                    </View>
+
+                                ))}
+                            </View>
+                        ))}
+                    </View>
                 </View>
-                
             </ScrollView>
 
             <Link to="/loginfo" underlayColor={theme.colors.MainButtonBackgroundPressed} style={styles.addActivityButton}>
@@ -162,6 +219,24 @@ const styles = StyleSheet.create({
         margin: 10,
         borderRadius: theme.borders.borderRadius,
         backgroundColor: theme.colors.BoxBackground,
+    },
+    activityItemBox: {
+        flexDirection: "row",
+        padding: 10,
+        borderWidth: theme.borders.borderWidth,
+        borderColor: theme.borders.borderColor,
+        borderRadius: theme.borders.borderRadius,
+        backgroundColor: theme.colors.BoxBackground,
+        marginHorizontal: 10,
+        marginVertical: 6,
+        alignItems: "center",
+    },
+    activityItemBoxDelete: {
+        marginLeft: "auto",
+        backgroundColor: theme.colors.deleteButton,
+        borderRadius: theme.borders.borderRadius,
+        paddingHorizontal: 10,
+        padding: 6,
     },
     header: {
         alignItems: "center",

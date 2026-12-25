@@ -78,6 +78,7 @@ const InfoMainPage = (): ReactElement => {
                         onChangeText={setSearch}
                         value={search}
                         placeholder="Find something"
+                        placeholderTextColor={theme.colors.textPrimaryDarkGray}
                         keyboardType="default"
                     />}
 

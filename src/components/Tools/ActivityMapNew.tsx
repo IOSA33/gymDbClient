@@ -14,6 +14,8 @@ const calendarTheme = {
     dayTextColor: theme.colors.textPrimaryGray,
     textSectionTitleColor: '#b6c1cd',
     selectedDayTextColor: '#ffffff',
+    todayTextColor: theme.colors.MainButtonBackground,
+    todayBackgroundColor: '#2d333b',
     monthTextColor: theme.colors.textPrimaryGray,
     arrowColor: theme.colors.WhiteBoxPressed,
 
@@ -42,8 +44,12 @@ const calendarTheme = {
     },
 } as CalendarTheme;
 
-const ActivityMapNew = (): ReactElement => {
-    const [selected, setSelected] = useState('');
+interface IProps {
+    selected: string;
+    setSelected: (value: string) => void;
+}
+
+const ActivityMapNew = ({ selected, setSelected }: IProps): ReactElement => {
     const [days, setDays] = useState<IDays[]>([]);
     const [month, setMonth] = useState<{year: number, month: number}>(() => {
         const now = new Date();
@@ -67,7 +73,7 @@ const ActivityMapNew = (): ReactElement => {
     const markedDates: NonNullable<CalendarProps['markedDates']> = {};
     
     days.forEach((i) => {
-        markedDates[i.day] = { selected: true, selectedColor: theme.colors.MainButtonBackground };
+        markedDates[i.day] = { selected: true, selectedColor: theme.colors.MainButtonBackgroundPressed };
     });
 
     if (selected) {

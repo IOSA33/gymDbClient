@@ -1,5 +1,5 @@
 import { useSQLiteContext } from "expo-sqlite";
-import { type IDays, type IUserExerciseNameActivity, type IDefaultData, type IInfoLogs, type IUserExercises, type IUserInfoGoals, type IUserWorkout, type IDaysActivity } from "../interfaces";
+import { type IDays, type IUserExerciseNameActivity, type IDefaultData, type IInfoLogs, type IUserExercises, type IUserInfoGoals, type IUserWorkout, type IDaysActivity, IDaysExercises } from "../interfaces";
 import { useCallback } from "react";
 
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
@@ -357,6 +357,39 @@ const useDatabase = () => {
         `, year_month);
         return allRows;
     }, [db]);
+    
+    const getAllActivityByDay = useCallback(async (date: string): Promise<IDaysExercises[]> => {
+        if (!date) throw new Error("Pass some valid date");
+
+        const allRows= await db.getAllAsync<{exercise_name: string, id: number, done: number, day: string}>(`
+            SELECT  userExercises.name AS exercise_name, 
+                    userWorkouts.id, 
+                    userWorkouts.reps_or_value AS done, 
+                    userWorkouts.created_at AS day
+            FROM userExercises 
+            JOIN userWorkouts
+            WHERE date(created_at, 'localtime') = ? AND userExercises.id = userWorkouts.exercise_id
+        `, date)
+
+        let resultList: IDaysExercises[] = [];
+
+        for (let i = 0; i < allRows.length; i++) {
+            const row = allRows[i];
+            if (!row) continue; 
+        
+            let indexInResultList = resultList.findIndex(i => i.exercise_name === row.exercise_name);
+
+            if (indexInResultList !== -1) {
+                const group = resultList[indexInResultList];
+                if (!group) continue;
+                group.info.push({id: row.id, done: row.done, day: row.day});
+            } else {
+                resultList.push({exercise_name: row.exercise_name, info: [{id: row.id, done: row.done, day: row.day}]});
+            }
+        }
+        
+        return resultList;
+    }, [db]);
 
     const getAllActivityDaysByExerciseId = useCallback(async (id: number): Promise<IDaysActivity[]> => {
         const allRows = await db.getAllAsync<IDaysActivity>(`
@@ -445,6 +478,7 @@ const useDatabase = () => {
         getAllExercisesByNameActivity,
         getAllActivityDays,
         getAllActivityDaysByMonth,
+        getAllActivityByDay,
         getOneExercisesByIdActivity,
         getOneExercisesByNameActivity,
         getActivityWeight,

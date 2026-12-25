@@ -50,6 +50,11 @@ export interface IDays {
     day: string;
 }
 
+export interface IDaysExercises {
+    exercise_name: string;
+    info: IDaysActivity[];
+}
+
 export interface IDaysActivity {
     id: number;
     done: number;
