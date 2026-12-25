@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
 import Text from "../Tools/Text";
 import useDatabase from "../../hooks/useDatabase";
 import { Feather, MaterialIcons } from "@expo/vector-icons";
@@ -13,6 +13,8 @@ const InfoMainPage = (): ReactElement => {
     const [loading, setLoading] = useState<boolean>(true);
     const [refresh, setRefresh] = useState<boolean>(false);
     const [changeOrderBool, setChangeOrderBool] = useState<boolean>(false);
+    const [search, setSearch] = useState<string>("");
+    const [pressedSearch, setPressedSearch] = useState<boolean>(false);
 
     useEffect(() => {
         const getData = async (): Promise<void> => {
@@ -29,6 +31,11 @@ const InfoMainPage = (): ReactElement => {
         void getData();
     }, [getALLExercisesByNameGoalDone, refresh]);
 
+    const query = search.trim().toLowerCase();
+    const matches = info.filter(item =>
+        (item.name ?? "").toLowerCase().includes(query)
+    );
+    const filteredInfo = matches.length > 0 ? matches : info;
 
     const changeOrder = async (id: number, where: string) => {
         let objectIdInList: IInfoLogs | undefined = info.find(i => i.id === id);
@@ -65,18 +72,29 @@ const InfoMainPage = (): ReactElement => {
             <View style={{ flexDirection: "row", alignItems: "center" }}>
                 <Text style={{ paddingVertical: 16, fontSize: 20, fontWeight: "bold" }}>Your Logs</Text>
 
-                <Pressable style={[styles.buttonBox, { marginLeft: "auto", backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]}>
-                    <Feather name="search" size={16} color="black" />
-                </Pressable>
+                <View style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", marginLeft: 12 }}>
+                    {pressedSearch && <TextInput 
+                        style={styles.input}
+                        onChangeText={setSearch}
+                        value={search}
+                        placeholder="Find something"
+                        keyboardType="default"
+                    />}
 
-                <Pressable  onPress={() => { setChangeOrderBool(!changeOrderBool) }} style={[styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]}>
-                    {!changeOrderBool && <MaterialIcons name="swap-vert" size={18} color="black" />}
-                    {changeOrderBool && <Text>Done</Text>}
-                </Pressable>
+                    <Pressable onPress={() => { setPressedSearch(!pressedSearch); setSearch(""); }} style={[styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]}>
+                        {!pressedSearch && <Feather name="search" size={18} color="black" />}
+                        {pressedSearch && <MaterialIcons name="close" size={19} color="black" />}
+                    </Pressable>
 
-                <Link to="/addnewactivity" style={[styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]} underlayColor="#d37799">
-                    <MaterialIcons name="add" size={18} color={theme.colors.MainButtonBackground} />
-                </Link>
+                    {!pressedSearch && <Pressable  onPress={() => { setChangeOrderBool(!changeOrderBool) }} style={[styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]}>
+                        {!changeOrderBool && <MaterialIcons name="swap-vert" size={18} color="black" />}
+                        {changeOrderBool && <Text>Done</Text>}
+                    </Pressable>
+    }
+                    {!pressedSearch && <Link to="/addnewactivity" style={[styles.buttonBox, { backgroundColor: theme.colors.BoxBackground, borderRadius: theme.borders.borderRadiusMax }]} underlayColor="#d37799">
+                        <MaterialIcons name="add" size={18} color={theme.colors.MainButtonBackground} />
+                </Link>}
+                </View>
             </View>
 
             {!loading && info.length === 0 && (
@@ -97,48 +115,48 @@ const InfoMainPage = (): ReactElement => {
             </Pressable>
             )}
 
-            <ScrollView showsVerticalScrollIndicator={false}>
-                {info.map((i) => {
-                    return (
-                        <Link
-                            to="/onepageinfo"
-                            state={{ id: i.id }}
-                            style={[styles.box, {
-                                borderColor: i.done >= i.goal ? "#5763bbff" : theme.borders.borderColor,
-                            }]}
-                            key={i.id}
-                            underlayColor={theme.colors.WhiteBoxPressed}
-                        >
-                            <View style={{ flexDirection: "row" }}>
-                                <View>
-                                    <Text fontSize="subheading" fontWeight="bold" style={{ color: i.done >= i.goal ? "#5562c1ff" : "", marginVertical: 5 }}>{i.name}</Text>
-                                    <Text style={{ margin: 4 }}>
-                                        Daily goal is:
-                                        {" "}
-                                        {i.goal}
-                                    </Text>
-                                    <Text style={{ margin: 4 }}>
-                                        You have done:
-                                        {" "}
-                                        {i.done}
-                                    </Text>
-                                </View>
-                                {changeOrderBool === true && <View style={{ marginLeft: "auto" }}>
-                                    <Pressable onPress={async () => await changeOrder(i.id as number, "up")} style={({ pressed }) => [styles.buttonsUpDown, pressed && { backgroundColor: theme.colors.WhiteBoxPressed }, {  marginBottom: 9 }]}>
-                                        <Feather name="arrow-up" size={24} color="white" />
-                                    </Pressable>
-                                    <Pressable onPress={async () => await changeOrder(i.id as number, "down")} style={({ pressed }) => [styles.buttonsUpDown, pressed && { backgroundColor: theme.colors.WhiteBoxPressed }]}>
-                                        <Feather name="arrow-down" size={24} color="white" />
-                                    </Pressable>
-                                </View>}
-
-
-                                {changeOrderBool === false && i.done >= i.goal ? <Text style={{ marginLeft: "auto", color: "#2563EB" }} fontWeight="bold">Great Job!</Text> : ""}
+            <FlatList
+                data={filteredInfo}
+                keyExtractor={item => String(item.id)}
+                showsVerticalScrollIndicator={false}
+                renderItem={({ item }) => (
+                    <Link
+                        to="/onepageinfo"
+                        state={{ id: item.id }}
+                        style={[styles.box, {
+                            borderColor: item.done >= item.goal ? "#5763bbff" : theme.borders.borderColor,
+                        }]}
+                        underlayColor={theme.colors.WhiteBoxPressed}
+                    >
+                        <View style={{ flexDirection: "row" }}>
+                            <View>
+                                <Text fontSize="subheading" fontWeight="bold" style={{ color: item.done >= item.goal ? "#5562c1ff" : "", marginVertical: 5 }}>{item.name}</Text>
+                                <Text style={{ margin: 4 }}>
+                                    Daily goal is:
+                                    {" "}
+                                    {item.goal}
+                                </Text>
+                                <Text style={{ margin: 4 }}>
+                                    You have done:
+                                    {" "}
+                                    {item.done}
+                                </Text>
                             </View>
-                        </Link>
-                    );
-                })}
-            </ScrollView>
+                            {changeOrderBool === true && <View style={{ marginLeft: "auto" }}>
+                                <Pressable onPress={async () => await changeOrder(item.id as number, "up")} style={({ pressed }) => [styles.buttonsUpDown, pressed && { backgroundColor: theme.colors.WhiteBoxPressed }, {  marginBottom: 9 }]}>
+                                    <Feather name="arrow-up" size={24} color="white" />
+                                </Pressable>
+                                <Pressable onPress={async () => await changeOrder(item.id as number, "down")} style={({ pressed }) => [styles.buttonsUpDown, pressed && { backgroundColor: theme.colors.WhiteBoxPressed }]}>
+                                    <Feather name="arrow-down" size={24} color="white" />
+                                </Pressable>
+                            </View>}
+
+
+                            {changeOrderBool === false && item.done >= item.goal ? <Text style={{ marginLeft: "auto", color: "#2563EB" }} fontWeight="bold">Great Job!</Text> : null}
+                        </View>
+                    </Link>
+                )}
+            />
         </View>
     );
 };
@@ -170,6 +188,14 @@ const styles = StyleSheet.create({
         padding: 6,
         alignItems: "center",
         justifyContent: "center",
+        borderWidth: theme.borders.borderWidth,
+        borderRadius: theme.borders.borderRadiusMax,
+        backgroundColor: theme.colors.WhiteBoxPressed
+    },
+    input: {
+        padding: 10,
+        flex: 1,
+        minWidth: 0,
         borderWidth: theme.borders.borderWidth,
         borderRadius: theme.borders.borderRadiusMax,
         backgroundColor: theme.colors.WhiteBoxPressed
