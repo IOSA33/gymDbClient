@@ -139,28 +139,24 @@ const migrateDb = async (db: SQLiteDatabase): Promise<void> => {
     // await db.execAsync('DROP TABLE IF EXISTS userExercises;');
     // await db.execAsync('DROP TABLE IF EXISTS userWorkouts;');
     // await db.execAsync('DROP TABLE IF EXISTS userExercisesGoals;');
-
+    
     await db.execAsync(`
         PRAGMA journal_mode = WAL;
+        PRAGMA foreign_keys = ON;
+        PRAGMA wal_autocheckpoint = 100;
+        PRAGMA journal_size_limit = 524288;
+
         CREATE TABLE IF NOT EXISTS userDefaultStats (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             height INTEGER DEFAULT 0,
             weight INTEGER DEFAULT 0
         );
-    `);
 
-    await db.execAsync(`
-        PRAGMA journal_mode = WAL;
         CREATE TABLE IF NOT EXISTS userExercises (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL UNIQUE,
             order_id INTEGER NOT NULL UNIQUE
         );
-    `);
-
-    await db.execAsync(`
-        PRAGMA journal_mode = WAL;
-        PRAGMA foreign_keys = ON;
 
         CREATE TABLE IF NOT EXISTS userWorkouts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -168,11 +164,6 @@ const migrateDb = async (db: SQLiteDatabase): Promise<void> => {
             reps_or_value INTEGER NOT NULL,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
         );
-    `);
-
-    await db.execAsync(`
-        PRAGMA journal_mode = WAL;
-        PRAGMA foreign_keys = ON;
 
         CREATE TABLE IF NOT EXISTS userExercisesGoals (
             id INTEGER PRIMARY KEY,
@@ -181,6 +172,8 @@ const migrateDb = async (db: SQLiteDatabase): Promise<void> => {
             goal INTEGER NOT NULL
         );
     `);
+
+    await db.execAsync('PRAGMA wal_checkpoint(TRUNCATE);');
     console.log("Database: Created or opened successfully.");
 };
 
