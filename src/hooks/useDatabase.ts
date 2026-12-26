@@ -56,6 +56,26 @@ const useDatabase = () => {
         );
     };
 
+    const addDataWeightByDay = async (weight: number, date: Date): Promise<void> => {
+        if (weight <= 0) throw new Error("Weight cant be negative.");
+
+        await db.runAsync(`INSERT OR IGNORE INTO userExercises (name, order_id) VALUES (?, (SELECT COALESCE(MAX(order_id), 0) + 1 FROM userExercises))`, ["weight"]);
+        const toSqlite = (d: Date): string => {
+            return d.toISOString().slice(0, 19).replace("T", " ");
+        };
+        await db.runAsync(
+            `INSERT INTO userWorkouts (exercise_id, reps_or_value, created_at)
+            VALUES ((SELECT id FROM userExercises WHERE name = 'weight'), ?, ?)`,
+            weight, toSqlite(date)
+        );
+
+        await db.runAsync(
+            `INSERT INTO userDefaultStats (id, weight) VALUES (1, ?)
+            ON CONFLICT(id) DO UPDATE SET weight = excluded.weight`,
+            weight,
+        );
+    };
+
     const addExercise = async (exercise: string, reps_or_value: number): Promise<void> => {
         if (!exercise || reps_or_value <= 0) throw new Error("Define some exercise or value more than 0.");
 
@@ -462,6 +482,7 @@ const useDatabase = () => {
         setDefaultData,
         addDataHeight,
         addDataWeight,
+        addDataWeightByDay,
         addExercise,
         addExerciseByDay,
         addExerciseAndGoal,

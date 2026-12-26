@@ -71,7 +71,7 @@ const Profile = (): ReactElement => {
 
     return (
         <View style={styles.seperateViews}>
-            <ScrollView contentContainerStyle={{ paddingBottom: 200 }} showsVerticalScrollIndicator={false}>
+            <ScrollView contentContainerStyle={{ paddingBottom: 300 }} showsVerticalScrollIndicator={false}>
                 <View>
                     {/* Header */}
                     <View style={styles.header}>
