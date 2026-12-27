@@ -1,16 +1,16 @@
 import { type ReactElement, type SetStateAction, useEffect, useState } from "react";
-import DateTimePicker from "@react-native-community/datetimepicker";
 import { Link, useLocation, useNavigate } from "react-router-native";
 import { View, TextInput, Pressable, StyleSheet } from "react-native";
 import { useForm, Controller, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Ionicons from "@expo/vector-icons/build/Ionicons";
+import DateTimePicker from "@react-native-community/datetimepicker";
 
 import Text from "../Tools/Text";
 import theme from "../../theme";
 import useDatabase from "../../hooks/useDatabase";
 import { type ChangeSetting, type FormInput, type FormOutput } from "../../interfaces";
 import { IChangeValue } from "../../schema/validationSchemas";
-import Ionicons from "@expo/vector-icons/build/Ionicons";
 
 const AddActivity = (): ReactElement => {
     const { control, handleSubmit, formState: { errors }, clearErrors, setValue, getValues } = useForm<FormInput, unknown, FormOutput>({

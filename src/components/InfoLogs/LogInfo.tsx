@@ -1,9 +1,10 @@
 import { type ReactElement, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
+
 import Text from "../Tools/Text";
-import { type IInfoLogs } from "../../interfaces";
 import useDatabase from "../../hooks/useDatabase";
 import Item from "./Item";
+import { type IInfoLogs } from "../../interfaces";
 
 const LogInfo = (): ReactElement => {
     const { getALLExercisesByNameGoalDone } = useDatabase();

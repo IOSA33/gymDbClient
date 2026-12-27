@@ -2,13 +2,13 @@ import { type ReactElement, useEffect, useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { Link, useNavigate } from "react-router-native";
 import { useForm, Controller, type SubmitHandler } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
-import { INewActivity } from "../../schema/validationSchemas";
+
 import Text from "../Tools/Text";
 import theme from "../../theme";
-import { type FormInputNewActivity, type FormOutputNewActivity } from "../../interfaces";
 import useDatabase from "../../hooks/useDatabase";
+import { type FormInputNewActivity, type FormOutputNewActivity } from "../../interfaces";
+import { INewActivity } from "../../schema/validationSchemas";
 
 const AddNewActivity = (): ReactElement => {
     const { control, handleSubmit, formState: { errors }, clearErrors } = useForm<FormInputNewActivity, unknown, FormOutputNewActivity>({

@@ -1,16 +1,18 @@
 import { type ReactElement, useEffect, useState } from "react";
 import { Alert, Pressable, StyleSheet, View } from "react-native";
-import Text from "../Tools/Text";
 import { Link, useNavigate } from "react-router-native";
+import Feather from "@expo/vector-icons/build/Feather";
+
+import Text from "../Tools/Text";
 import theme from "../../theme";
 import useDatabase from "../../hooks/useDatabase";
 import { type IDefaultData } from "../../interfaces";
-import Feather from "@expo/vector-icons/build/Feather";
 
 const ProfileSettings = (): ReactElement => {
-    const { getAllDataDefault, deleteDataAll } = useDatabase();
+    const { getAllDataDefault, deleteDataAll, getLatestWeight } = useDatabase();
     const [info, setInfo] = useState<IDefaultData[]>([]);
-    const [refresh] = useState(false);
+    const [refresh] = useState<boolean>(false);
+    const [weight, setWeight] = useState<number>(0);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -18,6 +20,8 @@ const ProfileSettings = (): ReactElement => {
             try {
                 const data = await getAllDataDefault();
                 setInfo(data);
+                const weightResult = await getLatestWeight();
+                setWeight(weightResult);
             } catch (e) {
                 console.error(e);
             }
@@ -63,12 +67,12 @@ const ProfileSettings = (): ReactElement => {
             <Text style={styles.betweenText}>Change basic informain (Click to edit)</Text>
 
             <View style={styles.containerBasicInfo}>
-                <Link to="/onesetting" state={{ change: "Weight", currentValue: info[0]?.weight ?? 0, execute: "weight", from: "/settings" }} style={styles.boxInfo} underlayColor={theme.colors.WhiteBoxPressed}>
+                <Link to="/onesetting" state={{ change: "Weight", currentValue: weight, execute: "weight", from: "/settings" }} style={styles.boxInfo} underlayColor={theme.colors.WhiteBoxPressed}>
                     <View>
                         <Text> Weight </Text>
                         <Text>
                             {" "}
-                            {info[0]?.weight ?? 0}
+                            {weight}
                             {" "}
                             kg
                             {" "}

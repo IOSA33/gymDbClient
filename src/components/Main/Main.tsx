@@ -45,7 +45,7 @@ const Main = (): ReactElement => {
                                 <Route
                                     path="/infomainpage"
                                     element={(
-                                        <Animated.View key="infomainpage" entering={FadeIn.duration(200)} exiting={FadeOutDown.duration(140)} style={{ flex: 1 }}>
+                                        <Animated.View key="infomainpage" entering={FadeIn.duration(200)} style={{ flex: 1 }}>
                                             <InfoMainPage />
                                         </Animated.View>
                                     )}
@@ -95,7 +95,9 @@ const Main = (): ReactElement => {
                                 <Route
                                     path="/profile"
                                     element={
-                                        <Profile />
+                                        <Animated.View key="profile" entering={FadeIn.duration(200)} style={{ flex: 1 }}>
+                                            <Profile />
+                                        </Animated.View>
                                     }
                                 />
 
@@ -148,8 +150,7 @@ const migrateDb = async (db: SQLiteDatabase): Promise<void> => {
 
         CREATE TABLE IF NOT EXISTS userDefaultStats (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            height INTEGER DEFAULT 0,
-            weight INTEGER DEFAULT 0
+            height INTEGER DEFAULT 0
         );
 
         CREATE TABLE IF NOT EXISTS userExercises (

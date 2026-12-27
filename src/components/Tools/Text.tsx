@@ -1,6 +1,7 @@
 import { Text as NativeText, StyleSheet, type TextProps, type TextStyle } from "react-native";
-import theme from "../../theme.ts";
 import { type ReactElement } from "react";
+
+import theme from "../../theme.ts";
 
 const styles = StyleSheet.create({
     text: {

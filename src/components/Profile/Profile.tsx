@@ -1,21 +1,22 @@
 import { type ReactElement, useEffect, useMemo, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Link } from "react-router-native";
+import { Feather } from "@expo/vector-icons";
 
-import { type IUserExerciseNameActivity, type IDefaultData, IDaysExercises } from "../../interfaces";
 import Text from "../Tools/Text";
 import theme from "../../theme";
 import useDatabase from "../../hooks/useDatabase";
 import Grapth from "../Tools/Graph";
 import ActivityMapNew from "../Tools/ActivityMapNew";
-import { Feather } from "@expo/vector-icons";
+import { type IUserExerciseNameActivity, type IDefaultData, IDaysExercises } from "../../interfaces";
 
 const Profile = (): ReactElement => {
-    const { getAllDataDefault, getActivityWeight, getAllActivityByDay, deleteOneActivityDayByExerciseId } = useDatabase();
+    const { getAllDataDefault, getActivityWeight, getLatestWeight, getAllActivityByDay, deleteOneActivityDayByExerciseId } = useDatabase();
     const [dataForGraph, setDataForGraph] = useState<IUserExerciseNameActivity[]>([]);
     const [info, setInfo] = useState<IDefaultData[]>([]);
     const [refresh, setRefresh] = useState<boolean>(false);
     const [showWeightGraph, setShowWeightGraph] = useState<boolean>(false);
+    const [weight, setWeight] = useState<number>(0);
 
     const [info1, setInfo1] = useState<IDaysExercises[]>([]);
     const [selected, setSelected] = useState("");
@@ -32,6 +33,9 @@ const Profile = (): ReactElement => {
                     const result1 = await getAllActivityByDay(selected);
                     setInfo1(result1);
                 }
+
+                const weightResult = await getLatestWeight();
+                setWeight(weightResult);
             } catch (e) {
                 console.error(e);
             }
@@ -41,12 +45,12 @@ const Profile = (): ReactElement => {
     }, [getAllDataDefault, refresh, getActivityWeight, getAllActivityByDay, selected]);
 
     const calculateBmi = useMemo((): number => {
-        const { height, weight } = info[0] ?? {};
-        if (!height || !weight) return 0;
+        const { height } = info[0] ?? {};
+        if (!height) return 0;
         const num: number = weight / ((height / 100) * (height / 100));
         const roundedNum = Number(num.toFixed(2));
         return roundedNum;
-    }, [info]);
+    }, [info, weight]);
 
     const onDeleteExactId = (workoutId: number): void => {
         Alert.alert(
@@ -98,7 +102,7 @@ const Profile = (): ReactElement => {
                                 <Text style={{ fontSize: 15 }}>
                                     Weight:
                                     {" "}
-                                    {info[0]?.weight ?? 0}
+                                    {weight}
                                     {" "}
                                     kg
                                 </Text>

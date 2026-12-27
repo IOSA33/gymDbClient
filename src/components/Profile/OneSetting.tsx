@@ -1,15 +1,16 @@
 import { SetStateAction, useEffect, useState, type ReactElement } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
-import DateTimePicker from "@react-native-community/datetimepicker";
-import Text from "../Tools/Text";
 import { Link, useLocation, useNavigate } from "react-router-native";
 import { Controller, type SubmitHandler, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Ionicons } from "@expo/vector-icons";
+import type * as z from "zod";
+import DateTimePicker from "@react-native-community/datetimepicker";
+
+import Text from "../Tools/Text";
 import useDatabase from "../../hooks/useDatabase";
 import theme from "../../theme";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { IChangeValue, IChangeValueString } from "../../schema/validationSchemas";
-import type * as z from "zod";
-import { Ionicons } from "@expo/vector-icons";
 
 interface ChangeSetting {
     change: string;
@@ -85,9 +86,22 @@ const OneSetting = (): ReactElement => {
         } else if (stateFromSettings.id) {
             const id_number = Number(stateFromSettings.id);
             if (Number.isNaN(id_number)) {
+                setError("newValue", { message: "Invalid id value." });
+                return;
             }
-            await changeExerciseName(id_number, data.newValue);
-            navigate("/prfile");
+            try {
+                await changeExerciseName(id_number, data.newValue);
+                navigate("/profile");
+            } catch (e) {
+                const message = e instanceof Error ? e.message : String(e);
+                
+                if (message.includes("UNIQUE constraint failed")) {
+                    setError("newValue", { message: "Name already exists." });
+                } else {
+                    console.error(e);
+                    setError("newValue", { message: "Something went wrong." });
+                }
+            }
         } else {
             navigate("/profile");
         }

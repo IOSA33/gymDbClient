@@ -1,9 +1,10 @@
 import { ReactElement, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Calendar, CalendarProps } from "react-native-calendars";
-import theme from "../../theme";
+
 import useDatabase from "../../hooks/useDatabase";
 import { IDays } from "../../interfaces";
+import theme from "../../theme";
 
 type CalendarTheme = NonNullable<CalendarProps['theme']>;
 

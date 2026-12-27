@@ -24,7 +24,6 @@ export interface IInfoLogs {
 export interface IDefaultData {
     id: number;
     height: number;
-    weight: number;
 };
 
 export interface IUserExercises {

@@ -1,6 +1,7 @@
 import { type ReactElement } from "react";
 import { StyleSheet, View } from "react-native";
 import { Link } from "react-router-native";
+
 import Text from "../Tools/Text";
 import theme from "../../theme";
 

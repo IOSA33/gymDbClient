@@ -1,13 +1,14 @@
 import { type ReactElement, useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Link, useLocation, useNavigate } from "react-router-native";
+import Feather from "@expo/vector-icons/build/Feather";
+import MaterialIcons from "@expo/vector-icons/build/MaterialIcons";
+
 import Text from "../Tools/Text";
 import theme from "../../theme";
 import useDatabase from "../../hooks/useDatabase";
-import { type IDaysActivity, type IInfoLogs, type IUserExerciseNameActivity } from "../../interfaces";
 import Grapth from "../Tools/Graph";
-import MaterialIcons from "@expo/vector-icons/build/MaterialIcons";
-import Feather from "@expo/vector-icons/build/Feather";
+import { type IDaysActivity, type IInfoLogs, type IUserExerciseNameActivity } from "../../interfaces";
 
 interface PageState {
     id: number;

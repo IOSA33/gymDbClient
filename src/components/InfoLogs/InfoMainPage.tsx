@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactElement } from "react";
 import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
-import Text from "../Tools/Text";
-import useDatabase from "../../hooks/useDatabase";
 import { Feather, MaterialIcons } from "@expo/vector-icons";
 import { type IInfoLogs } from "../../interfaces";
 import { Link } from "react-router-native";
+
+import Text from "../Tools/Text";
 import theme from "../../theme";
+import useDatabase from "../../hooks/useDatabase";
 
 const InfoMainPage = (): ReactElement => {
     const { getALLExercisesByNameGoalDone, setDefaultData, updateOrder } = useDatabase();
@@ -136,21 +137,21 @@ const InfoMainPage = (): ReactElement => {
                         underlayColor={theme.colors.WhiteBoxPressed}
                     >
                         <View style={{ flexDirection: "row" }}>
-                            <View>
-                                <Text fontSize="subheading" fontWeight="bold" style={{ color: item.done >= item.goal ? "#5562c1ff" : "", marginVertical: 5 }}>{item.name}</Text>
-                                <Text style={{ margin: 4 }}>
-                                    Daily goal is:
+                            <View style={{ width: "75%" }}>
+                                <Text fontSize="subheading" fontWeight="bold" numberOfLines={1} style={{ color: item.done >= item.goal ? "#5562c1ff" : "", marginVertical: 5}}>{item.order_id}. {item.name}</Text>
+                                <Text style={{ margin: 4, marginHorizontal: 8 }}>
+                                    Daily goal:
                                     {" "}
                                     {item.goal}
                                 </Text>
-                                <Text style={{ margin: 4 }}>
+                                <Text style={{ margin: 4, marginHorizontal: 8 }}>
                                     You have done:
                                     {" "}
                                     {item.done}
                                 </Text>
                             </View>
-                            {changeOrderBool === true && <View style={{ marginLeft: "auto" }}>
-                                <Pressable onPress={async () => await changeOrder(item.id as number, "up")} style={({ pressed }) => [styles.buttonsUpDown, pressed && { backgroundColor: theme.colors.WhiteBoxPressed }, {  marginBottom: 9 }]}>
+                            {changeOrderBool === true && <View style={{ marginLeft: "auto", justifyContent: "space-between" }}>
+                                <Pressable onPress={async () => await changeOrder(item.id as number, "up")} style={({ pressed }) => [styles.buttonsUpDown, pressed && { backgroundColor: theme.colors.WhiteBoxPressed }]}>
                                     <Feather name="arrow-up" size={24} color="white" />
                                 </Pressable>
                                 <Pressable onPress={async () => await changeOrder(item.id as number, "down")} style={({ pressed }) => [styles.buttonsUpDown, pressed && { backgroundColor: theme.colors.WhiteBoxPressed }]}>
