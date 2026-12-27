@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
 });
 
 interface IProps extends TextProps {
-    color?: "textSecondary" | "primary" | "white" | "blue" | "darkGray" | "primary";
+    color?: "textSecondary" | "primary" | "white" | "blue" | "darkGray";
     fontSize?: "subheading";
     fontWeight?: "bold";
 };

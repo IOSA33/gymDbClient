@@ -1,7 +1,7 @@
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback } from "react";
 
-import { type IDays, type IUserExerciseNameActivity, type IDefaultData, type IInfoLogs, type IUserExercises, type IUserInfoGoals, type IUserWorkout, type IDaysActivity, IDaysExercises } from "../interfaces";
+import { type IDays, type IUserExerciseNameActivity, type IDefaultData, type IInfoLogs, type IUserExercises, type IUserInfoGoals, type IUserWorkout, type IDaysActivity, type IDaysExercises } from "../interfaces";
 
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 const useDatabase = () => {
@@ -61,7 +61,8 @@ const useDatabase = () => {
         await db.runAsync(
             `INSERT INTO userWorkouts (exercise_id, reps_or_value, created_at)
             VALUES ((SELECT id FROM userExercises WHERE name = 'weight'), ?, ?)`,
-            weight, toSqlite(date)
+            weight,
+            toSqlite(date),
         );
     };
 
@@ -145,8 +146,8 @@ const useDatabase = () => {
             await db.runAsync(`
                 UPDATE userExercises SET order_id = ? WHERE id = ?
             `, orderNumberNeighbor, exercise_id);
-        })
-    }
+        });
+    };
 
     const getLatestWeight = useCallback(async (): Promise<number> => {
         const OneRow = await db.getFirstAsync<{ reps_or_value: number }>(`
@@ -156,7 +157,7 @@ const useDatabase = () => {
             ORDER BY created_at DESC
             LIMIT 1;
         `);
-        if(!OneRow) return 0;
+        if (!OneRow) return 0;
         return OneRow.reps_or_value;
     }, [db]);
 
@@ -284,7 +285,7 @@ const useDatabase = () => {
 
     const getAllActivityDaysByMonth = useCallback(async (year: number, month: number): Promise<IDays[]> => {
         if (month > 12 || month <= 0) throw new Error(" Pass correct argument ");
-    
+
         const year_month = `${year}-${month}`;
 
         const allRows = await db.getAllAsync<IDays>(`
@@ -295,11 +296,11 @@ const useDatabase = () => {
         `, year_month);
         return allRows;
     }, [db]);
-    
+
     const getAllActivityByDay = useCallback(async (date: string): Promise<IDaysExercises[]> => {
         if (!date) throw new Error("Pass some valid date");
 
-        const allRows= await db.getAllAsync<{exercise_name: string, id: number, done: number, day: string}>(`
+        const allRows = await db.getAllAsync<{ exercise_name: string; id: number; done: number; day: string }>(`
             SELECT  userExercises.name AS exercise_name, 
                     userWorkouts.id, 
                     userWorkouts.reps_or_value AS done, 
@@ -307,25 +308,24 @@ const useDatabase = () => {
             FROM userExercises 
             JOIN userWorkouts
             WHERE date(created_at, 'localtime') = ? AND userExercises.id = userWorkouts.exercise_id
-        `, date)
+        `, date);
 
-        let resultList: IDaysExercises[] = [];
+        const resultList: IDaysExercises[] = [];
 
-        for (let i = 0; i < allRows.length; i++) {
-            const row = allRows[i];
-            if (!row) continue; 
-        
-            let indexInResultList = resultList.findIndex(i => i.exercise_name === row.exercise_name);
+        for (const i of allRows) {
+            const row = i;
+
+            const indexInResultList = resultList.findIndex(i => i.exercise_name === row.exercise_name);
 
             if (indexInResultList !== -1) {
                 const group = resultList[indexInResultList];
                 if (!group) continue;
-                group.info.push({id: row.id, done: row.done, day: row.day});
+                group.info.push({ id: row.id, done: row.done, day: row.day });
             } else {
-                resultList.push({exercise_name: row.exercise_name, info: [{id: row.id, done: row.done, day: row.day}]});
+                resultList.push({ exercise_name: row.exercise_name, info: [{ id: row.id, done: row.done, day: row.day }] });
             }
         }
-        
+
         return resultList;
     }, [db]);
 
@@ -375,7 +375,7 @@ const useDatabase = () => {
 
             await db.runAsync(`
                 UPDATE userExercises SET order_id = -(order_id - 1) WHERE order_id > ?
-            ` , row.order_id);
+            `, row.order_id);
 
             await db.runAsync(`
                 UPDATE userExercises SET order_id = -order_id WHERE order_id < 0
@@ -391,9 +391,9 @@ const useDatabase = () => {
             await db.runAsync(`DELETE FROM userExercisesGoals`);
             await db.runAsync(`DELETE FROM userExercises`);
         });
-        await db.execAsync('VACUUM');
-        console.log("All data successfully deleted!")
-    }
+        await db.execAsync("VACUUM");
+        console.log("All data successfully deleted!");
+    };
 
     return {
         db,

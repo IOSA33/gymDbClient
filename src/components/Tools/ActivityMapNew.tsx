@@ -1,26 +1,26 @@
-import { ReactElement, useEffect, useState } from "react";
+import { type ReactElement, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Calendar, CalendarProps } from "react-native-calendars";
+import { Calendar, type CalendarProps } from "react-native-calendars";
 
 import useDatabase from "../../hooks/useDatabase";
-import { IDays } from "../../interfaces";
+import { type IDays } from "../../interfaces";
 import theme from "../../theme";
 
-type CalendarTheme = NonNullable<CalendarProps['theme']>;
+type CalendarTheme = NonNullable<CalendarProps["theme"]>;
 
 const calendarTheme = {
-    backgroundColor: theme.colors.BoxBackground,
-    calendarBackground: theme.colors.BoxBackground,
+    "backgroundColor": theme.colors.BoxBackground,
+    "calendarBackground": theme.colors.BoxBackground,
 
-    dayTextColor: theme.colors.textPrimaryGray,
-    textSectionTitleColor: '#b6c1cd',
-    selectedDayTextColor: '#ffffff',
-    todayTextColor: theme.colors.MainButtonBackground,
-    todayBackgroundColor: '#2d333b',
-    monthTextColor: theme.colors.textPrimaryGray,
-    arrowColor: theme.colors.WhiteBoxPressed,
+    "dayTextColor": theme.colors.textPrimaryGray,
+    "textSectionTitleColor": "#b6c1cd",
+    "selectedDayTextColor": "#ffffff",
+    "todayTextColor": theme.colors.MainButtonBackground,
+    "todayBackgroundColor": "#2d333b",
+    "monthTextColor": theme.colors.textPrimaryGray,
+    "arrowColor": theme.colors.WhiteBoxPressed,
 
-    'stylesheet.calendar.main': {
+    "stylesheet.calendar.main": {
         week: {
             marginTop: 2,
             marginBottom: 2,
@@ -28,7 +28,7 @@ const calendarTheme = {
             justifyContent: "space-around",
         },
     },
-    'stylesheet.day.basic': {
+    "stylesheet.day.basic": {
         base: {
             width: 30,
             height: 38,
@@ -52,27 +52,27 @@ interface IProps {
 
 const ActivityMapNew = ({ selected, setSelected }: IProps): ReactElement => {
     const [days, setDays] = useState<IDays[]>([]);
-    const [month, setMonth] = useState<{year: number, month: number}>(() => {
+    const [month, setMonth] = useState<{ year: number; month: number }>(() => {
         const now = new Date();
         return { year: now.getFullYear(), month: now.getMonth() + 1 };
     });
     const { getAllActivityDaysByMonth } = useDatabase();
 
-    useEffect(() => {
-        const getData = async () => {
+    useEffect((): void => {
+        const getData = async (): Promise<void> => {
             try {
                 const result = await getAllActivityDaysByMonth(month.year, month.month);
                 setDays(result);
-            } catch(e) {
+            } catch (e) {
                 console.error(e);
             }
-        }
+        };
 
         void getData();
-    }, [getAllActivityDaysByMonth, month])
+    }, [getAllActivityDaysByMonth, month]);
 
-    const markedDates: NonNullable<CalendarProps['markedDates']> = {};
-    
+    const markedDates: NonNullable<CalendarProps["markedDates"]> = {};
+
     days.forEach((i) => {
         markedDates[i.day] = { selected: true, selectedColor: theme.colors.MainButtonBackgroundPressed };
     });
@@ -89,15 +89,15 @@ const ActivityMapNew = ({ selected, setSelected }: IProps): ReactElement => {
         <View style={styles.container}>
             <Calendar
                 style={styles.calendar}
-                onDayPress={(day) => setSelected(day.dateString)}
+                onDayPress={(day) => { setSelected(day.dateString); }}
                 markedDates={markedDates}
-                onMonthChange={({ year, month }) => setMonth({ year, month })}
+                onMonthChange={({ year, month }) => { setMonth({ year, month }); }}
                 hideExtraDays
                 theme={calendarTheme}
             />
         </View>
-    )
-}
+    );
+};
 
 const styles = StyleSheet.create({
     container: {
@@ -107,9 +107,9 @@ const styles = StyleSheet.create({
     },
     calendar: {
         borderRadius: theme.borders.borderRadius,
-        overflow: 'hidden',
+        overflow: "hidden",
         paddingBottom: 14,
-    }
+    },
 });
 
 export default ActivityMapNew;

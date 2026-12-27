@@ -21,6 +21,8 @@ import theme from "../../theme";
 const Main = (): ReactElement => {
     const insets = useSafeAreaInsets();
 
+    // TODO: FIX order of list
+
     return (
         <View style={styles.container}>
             <View style={styles.content}>
@@ -94,11 +96,11 @@ const Main = (): ReactElement => {
 
                                 <Route
                                     path="/profile"
-                                    element={
+                                    element={(
                                         <Animated.View key="profile" entering={FadeIn.duration(200)} style={{ flex: 1 }}>
                                             <Profile />
                                         </Animated.View>
-                                    }
+                                    )}
                                 />
 
                                 <Route
@@ -141,7 +143,7 @@ const migrateDb = async (db: SQLiteDatabase): Promise<void> => {
     // await db.execAsync('DROP TABLE IF EXISTS userExercises;');
     // await db.execAsync('DROP TABLE IF EXISTS userWorkouts;');
     // await db.execAsync('DROP TABLE IF EXISTS userExercisesGoals;');
-    
+
     await db.execAsync(`
         PRAGMA journal_mode = WAL;
         PRAGMA foreign_keys = ON;
@@ -174,7 +176,7 @@ const migrateDb = async (db: SQLiteDatabase): Promise<void> => {
         );
     `);
 
-    await db.execAsync('PRAGMA wal_checkpoint(TRUNCATE);');
+    await db.execAsync("PRAGMA wal_checkpoint(TRUNCATE);");
     console.log("Database: Created or opened successfully.");
 };
 

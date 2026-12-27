@@ -10,7 +10,7 @@ export const IChangeValue = z.object({
 
 export const IChangeValueString = z.object({
     newValue: z
-        .string().max(50, "Max length 50 characters")
+        .string().max(50, "Max length 50 characters"),
 });
 
 export const INewActivity = z.object({

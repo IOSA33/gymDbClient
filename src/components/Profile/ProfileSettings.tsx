@@ -28,7 +28,7 @@ const ProfileSettings = (): ReactElement => {
         };
 
         void getData();
-    }, [getAllDataDefault, refresh]);
+    }, [getAllDataDefault, refresh, getLatestWeight]);
 
     const onDelete = (): void => {
         Alert.alert(
@@ -108,13 +108,13 @@ const ProfileSettings = (): ReactElement => {
 
             <View>
 
-                <Pressable 
+                <Pressable
                     style={[styles.boxInfo, { backgroundColor: theme.colors.deleteButton }]}
                     onPress={onDelete}
                 >
                     <View style={{ flexDirection: "row", alignItems: "center" }}>
-                        <Feather name="trash-2" size={20} color="white" /> 
-                        <Text color="white"> Delete all data!</Text> 
+                        <Feather name="trash-2" size={20} color="white" />
+                        <Text color="white"> Delete all data!</Text>
                     </View>
                 </Pressable>
 

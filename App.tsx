@@ -10,7 +10,7 @@ const App = (): ReactElement => {
         <SafeAreaProvider>
             <StatusBar style="dark" />
 
-            <NativeRouter>
+            <NativeRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
                 <Main />
             </NativeRouter>
         </SafeAreaProvider>

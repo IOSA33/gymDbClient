@@ -110,7 +110,7 @@ const OnePageInfo = (): ReactElement => {
     return (
         <View style={styles.container}>
             <View style={styles.headerBox}>
-                
+
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
                     <Link to="/infomainpage" style={styles.back} underlayColor={theme.colors.WhiteBoxPressed}>
                         <MaterialIcons name="arrow-back-ios-new" size={14} color="white" />
@@ -133,7 +133,7 @@ const OnePageInfo = (): ReactElement => {
                     </View>
 
                     <Pressable
-                        style={({ pressed }) => [styles.boxInfo, { margin: 0, marginLeft: "auto", backgroundColor: theme.colors.MainButtonBackground }, pressed && { backgroundColor: theme.colors.WhiteBoxPressed } ]}
+                        style={({ pressed }) => [styles.boxInfo, { margin: 0, marginLeft: "auto", backgroundColor: theme.colors.MainButtonBackground }, pressed && { backgroundColor: theme.colors.WhiteBoxPressed }]}
                         onPress={() => {
                             setOpen(!open);
                             setSure(false);
@@ -146,96 +146,104 @@ const OnePageInfo = (): ReactElement => {
                 </View>
             </View>
 
-
             <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
-            <Text fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 15, marginTop: 25 }}>Graph of Activity</Text>
+                <Text fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 15, marginTop: 25 }}>Graph of Activity</Text>
 
-            <View style={styles.graphBox}>
-                <View style={{ width: "100%" }}>
-                    <Grapth data={data[0]?.activity.map((j) => { return { x: new Date(j.day).getTime(), y: j.doneByDay }; }) ?? []} />
-                </View>
-            </View>
-
-            {open && (
-                <View>
-                    <Text fontWeight="bold" fontSize="subheading" style={{margin: 8, marginBottom: 15, marginTop: 25}}>Actions for Exercise</Text>
-                    <Text style={{ marginTop: 5, marginBottom: 5 }}>Change actions</Text>
-                    <View style={{ flexDirection: "row" }}>
-                        <Link to="/onesetting" 
-                            state={{change: data[0]?.name, currentValue: data[0]?.name, execute: "changename", id: stateFromInfoMainPage.id, from: "/onepageinfo"}}
-                            style={styles.boxInfo} underlayColor={theme.colors.WhiteBoxPressed}>
-                            <Text>
-                                Change Name
-                            </Text>
-                        </Link>
-
-                        <Link to="/goalsonesetting" underlayColor={theme.colors.WhiteBoxPressed} style={styles.boxInfo} state={{ id: stateFromInfoMainPage.id, change: infoGoal[0]?.name, currentValue: infoGoal[0]?.goal, execute: infoGoal[0]?.name }}>
-                            <Text>Change Goal</Text>
-                        </Link>
+                <View style={styles.graphBox}>
+                    <View style={{ width: "100%" }}>
+                        <Grapth data={data[0]?.activity.map((j) => { return { x: new Date(j.day).getTime(), y: j.doneByDay }; }) ?? []} />
                     </View>
+                </View>
 
-                    <Text style={{ marginTop: 10, marginBottom: 5 }}>Delete actions</Text>
-                    <Pressable
-                        style={[styles.boxInfo, { backgroundColor: theme.colors.deleteButton }]}
-                        onPress={onDeleteLastActivity}
-                    >
-                        <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center" }}>
-                            <Feather name="trash-2" size={18} color="white" /> 
-                            <Text color="white"> Delete last activity </Text>
+                {open && (
+                    <View>
+                        <Text fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 15, marginTop: 25 }}>Actions for Exercise</Text>
+                        <Text style={{ marginTop: 5, marginBottom: 5 }}>Change actions</Text>
+                        <View style={{ flexDirection: "row" }}>
+                            <Link
+                                to="/onesetting"
+                                state={{ change: data[0]?.name, currentValue: data[0]?.name, execute: "changename", id: stateFromInfoMainPage.id, from: "/onepageinfo" }}
+                                style={styles.boxInfo}
+                                underlayColor={theme.colors.WhiteBoxPressed}
+                            >
+                                <Text>
+                                    Change Name
+                                </Text>
+                            </Link>
+
+                            <Link to="/goalsonesetting" underlayColor={theme.colors.WhiteBoxPressed} style={styles.boxInfo} state={{ id: stateFromInfoMainPage.id, change: infoGoal[0]?.name, currentValue: infoGoal[0]?.goal, execute: infoGoal[0]?.name }}>
+                                <Text>Change Goal</Text>
+                            </Link>
                         </View>
-                    </Pressable>
 
-                    <View style={{ marginTop: "20%", flexDirection: "row" }}>
+                        <Text style={{ marginTop: 10, marginBottom: 5 }}>Delete actions</Text>
                         <Pressable
-                            style={[styles.boxInfo, { backgroundColor: sure ? "orange" : theme.colors.deleteButton }]}
-                            onPress={() => { setSure(!sure); }}
+                            style={[styles.boxInfo, { backgroundColor: theme.colors.deleteButton }]}
+                            onPress={onDeleteLastActivity}
                         >
-
-                            {!sure &&   <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center" }}>
-                                            <Feather name="trash-2" size={18} color="white" /> 
-                                            <Text color="white"> Delete exercise and exercises data?</Text>
-                                        </View>}
-                            {sure && <Text color="white">Cancel</Text>}
+                            <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center" }}>
+                                <Feather name="trash-2" size={18} color="white" />
+                                <Text color="white"> Delete last activity </Text>
+                            </View>
                         </Pressable>
 
-                        {sure && (
+                        <View style={{ marginTop: "20%", flexDirection: "row" }}>
                             <Pressable
-                                style={[styles.boxInfo, { backgroundColor: theme.colors.deleteButton, marginLeft: "auto" }]}
-                                onPress={onDelete}
+                                style={[styles.boxInfo, { backgroundColor: sure ? "orange" : theme.colors.deleteButton }]}
+                                onPress={() => { setSure(!sure); }}
                             >
-                                <Text color="white">Are you sure?</Text>
-                            </Pressable>
-                        ) }
-                    </View>
-                </View>
-            )}
 
-            {!open && openActivity && (
-                <View style={{ flex: 1 }}>
-                    <Text fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 15, marginTop: 25 }}>Your activity by days</Text>
-                    {workouts.map((i) => {
-                        return (
-                            <View key={i.id} style={styles.activityItemBox}>
-                                <Text>
-                                    {i.day}
-                                    ,
-                                    {" "}
-                                    {i.done}
-                                </Text>
+                                {!sure && (
+                                    <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center" }}>
+                                        <Feather name="trash-2" size={18} color="white" />
+                                        <Text color="white"> Delete exercise and exercises data?</Text>
+                                    </View>
+                                )}
+                                {sure && <Text color="white">Cancel</Text>}
+                            </Pressable>
+
+                            {sure && (
                                 <Pressable
-                                    style={styles.activityItemBoxDelete}
-                                    onPress={() => {
-                                        onDeleteExactId(i.id);
-                                    }}
+                                    style={[styles.boxInfo, { backgroundColor: theme.colors.deleteButton, marginLeft: "auto" }]}
+                                    onPress={onDelete}
                                 >
-                                    <Text color="white">   <Feather name="trash-2" size={16} color="white" />   </Text>
+                                    <Text color="white">Are you sure?</Text>
                                 </Pressable>
-                            </View>
-                        );
-                    })}
-                </View>
-            )}
-                </ScrollView>
+                            ) }
+                        </View>
+                    </View>
+                )}
+
+                {!open && openActivity && (
+                    <View style={{ flex: 1 }}>
+                        <Text fontWeight="bold" fontSize="subheading" style={{ margin: 8, marginBottom: 15, marginTop: 25 }}>Your activity by days</Text>
+                        {workouts.map((i) => {
+                            return (
+                                <View key={i.id} style={styles.activityItemBox}>
+                                    <Text>
+                                        {i.day}
+                                        ,
+                                        {" "}
+                                        {i.done}
+                                    </Text>
+                                    <Pressable
+                                        style={styles.activityItemBoxDelete}
+                                        onPress={() => {
+                                            onDeleteExactId(i.id);
+                                        }}
+                                    >
+                                        <Text color="white">
+                                            {" "}
+                                            <Feather name="trash-2" size={16} color="white" />
+                                            {" "}
+                                        </Text>
+                                    </Pressable>
+                                </View>
+                            );
+                        })}
+                    </View>
+                )}
+            </ScrollView>
 
         </View>
     );

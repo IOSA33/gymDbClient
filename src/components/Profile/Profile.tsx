@@ -8,7 +8,7 @@ import theme from "../../theme";
 import useDatabase from "../../hooks/useDatabase";
 import Grapth from "../Tools/Graph";
 import ActivityMapNew from "../Tools/ActivityMapNew";
-import { type IUserExerciseNameActivity, type IDefaultData, IDaysExercises } from "../../interfaces";
+import { type IUserExerciseNameActivity, type IDefaultData, type IDaysExercises } from "../../interfaces";
 
 const Profile = (): ReactElement => {
     const { getAllDataDefault, getActivityWeight, getLatestWeight, getAllActivityByDay, deleteOneActivityDayByExerciseId } = useDatabase();
@@ -42,7 +42,7 @@ const Profile = (): ReactElement => {
         };
 
         void getData();
-    }, [getAllDataDefault, refresh, getActivityWeight, getAllActivityByDay, selected]);
+    }, [getAllDataDefault, refresh, getActivityWeight, getAllActivityByDay, selected, getLatestWeight]);
 
     const calculateBmi = useMemo((): number => {
         const { height } = info[0] ?? {};
@@ -98,7 +98,7 @@ const Profile = (): ReactElement => {
                                 cm
                             </Text>
 
-                            <Pressable style={{ flexDirection: "row", marginVertical: 6, marginBottom: 7, margin: 6, }} onPress={() => { setShowWeightGraph(!showWeightGraph); }}>
+                            <Pressable style={{ flexDirection: "row", marginVertical: 6, marginBottom: 7, margin: 6 }} onPress={() => { setShowWeightGraph(!showWeightGraph); }}>
                                 <Text style={{ fontSize: 15 }}>
                                     Weight:
                                     {" "}
@@ -114,11 +114,11 @@ const Profile = (): ReactElement => {
                             </Pressable>
 
                             {showWeightGraph
-                                && 
-                                <View style={{padding: 10}}>
-                                    <Grapth data={dataForGraph[0]?.activity.map((j) => { return { x: new Date(j.day).getTime(), y: j.doneByDay }; }) ?? []} />
-                                </View>
-                            }
+                                && (
+                                    <View style={{ padding: 10 }}>
+                                        <Grapth data={dataForGraph[0]?.activity.map((j) => { return { x: new Date(j.day).getTime(), y: j.doneByDay }; }) ?? []} />
+                                    </View>
+                                )}
 
                             <Text style={{ marginVertical: 6, margin: 6, fontSize: 15 }}>
                                 BMI:
@@ -131,19 +131,19 @@ const Profile = (): ReactElement => {
                     {/* Part 2 */}
                     <View>
                         <Text fontSize="subheading" style={{ marginBottom: 14, marginTop: 20 }}>Look Activity</Text>
-                    
+
                         <View style={{ margin: 10 }}>
-                            <ActivityMapNew selected={selected} setSelected={setSelected}/>
+                            <ActivityMapNew selected={selected} setSelected={setSelected} />
                         </View>
                     </View>
 
                     {/* Part 3 */}
                     <View>
-                        {info1.map((item) => (
+                        {info1.map(item => (
                             <View key={item.exercise_name}>
                                 <Text fontSize="subheading" style={{ marginBottom: 14, marginTop: 20 }}>{item.exercise_name}</Text>
 
-                                {item.info.map((i) => (
+                                {item.info.map(i => (
                                     <View key={i.id} style={styles.activityItemBox}>
                                         <Text>
                                             {i.day}
@@ -157,7 +157,11 @@ const Profile = (): ReactElement => {
                                                 onDeleteExactId(i.id);
                                             }}
                                         >
-                                            <Text color="white">   <Feather name="trash-2" size={16} color="white" />   </Text>
+                                            <Text color="white">
+                                                {" "}
+                                                <Feather name="trash-2" size={16} color="white" />
+                                                {" "}
+                                            </Text>
                                         </Pressable>
                                     </View>
 

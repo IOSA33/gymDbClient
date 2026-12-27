@@ -119,7 +119,6 @@ const AddActivity = (): ReactElement => {
                 </Pressable>
             </View>
 
-
             {/* If user wants set custom time */}
             {customTime && (
                 <View>

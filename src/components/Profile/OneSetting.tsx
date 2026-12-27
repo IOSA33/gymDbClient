@@ -1,4 +1,4 @@
-import { SetStateAction, useEffect, useState, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { Link, useLocation, useNavigate } from "react-router-native";
 import { Controller, type SubmitHandler, useForm } from "react-hook-form";
@@ -36,7 +36,7 @@ const OneSetting = (): ReactElement => {
     const [customTime, setCustomTime] = useState<boolean>(false);
     const [date, setDate] = useState<Date>(new Date());
     const [show, setShow] = useState<boolean>(false);
-    const [mode, setMode] = useState("date");
+    const [mode, setMode] = useState<"date" | "time">("date");
 
     const { addDataHeight, addDataWeight, changeExerciseName, addDataWeightByDay } = useDatabase();
 
@@ -61,7 +61,7 @@ const OneSetting = (): ReactElement => {
         if (stateFromSettings.execute === "weight") {
             const result = IChangeValue.safeParse(data);
             if (!result.success) {
-                setError("newValue", { message: result.error.issues[0]?.message ?? "Invalid value.", });
+                setError("newValue", { message: result.error.issues[0]?.message ?? "Invalid value." });
                 return;
             }
 
@@ -73,28 +73,22 @@ const OneSetting = (): ReactElement => {
 
             await addDataWeight(result.data.newValue);
             navigate("/profile");
-
         } else if (stateFromSettings.execute === "height") {
             const result = IChangeValue.safeParse(data);
             if (!result.success) {
-                setError("newValue", { message: result.error.issues[0]?.message ?? "Invalid value.", });
+                setError("newValue", { message: result.error.issues[0]?.message ?? "Invalid value." });
                 return;
             }
             await addDataHeight(result.data.newValue);
             navigate("/profile");
-
         } else if (stateFromSettings.id) {
-            const id_number = Number(stateFromSettings.id);
-            if (Number.isNaN(id_number)) {
-                setError("newValue", { message: "Invalid id value." });
-                return;
-            }
+            const id_number = stateFromSettings.id;
             try {
                 await changeExerciseName(id_number, data.newValue);
                 navigate("/profile");
             } catch (e) {
                 const message = e instanceof Error ? e.message : String(e);
-                
+
                 if (message.includes("UNIQUE constraint failed")) {
                     setError("newValue", { message: "Name already exists." });
                 } else {
@@ -107,7 +101,7 @@ const OneSetting = (): ReactElement => {
         }
     };
 
-    const showMode = (currentMode: SetStateAction<string>): void => {
+    const showMode = (currentMode: "date" | "time"): void => {
         setShow(true);
         setMode(currentMode);
     };
@@ -123,11 +117,10 @@ const OneSetting = (): ReactElement => {
     return (
         <View style={styles.container}>
             <View style={styles.buttons}>
-                <Link to={stateFromSettings.from} state={{id: stateFromSettings?.id}} style={[styles.button, { backgroundColor: theme.colors.CancelButton }]} underlayColor="#db5888">
+                <Link to={stateFromSettings.from} state={{ id: stateFromSettings.id }} style={[styles.button, { backgroundColor: theme.colors.CancelButton }]} underlayColor="#db5888">
                     <Text color="white">Cancel</Text>
                 </Link>
             </View>
-
             <View style={styles.form}>
                 <View>
                     <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -137,20 +130,22 @@ const OneSetting = (): ReactElement => {
                                 {" "}
                                 <Text fontWeight="bold">{stateFromSettings.change}</Text>
                             </Text>
-                            <Text style={{marginTop: 2}}>
+                            <Text style={{ marginTop: 2 }}>
                                 Current Value:
                                 {" "}
                                 <Text fontWeight="bold">{stateFromSettings.currentValue}</Text>
                             </Text>
                         </View>
 
-                        {stateFromSettings.execute === "weight" && <Pressable
-                            style={[styles.boxInfo, { backgroundColor: "purple", marginLeft: "auto" }]}
-                            onPress={() => { setCustomTime(!customTime); }}
-                        >
-                            {!customTime && <View style={{ paddingHorizontal: 5 }}><Ionicons name="calendar-number-outline" size={18} color="white" /></View>}
-                            {customTime && <View style={{ paddingHorizontal: 5 }}><Ionicons name="calendar-number-outline" size={18} color="white" /></View>}
-                        </Pressable>}
+                        {stateFromSettings.execute === "weight" && (
+                            <Pressable
+                                style={[styles.boxInfo, { backgroundColor: "purple", marginLeft: "auto" }]}
+                                onPress={() => { setCustomTime(!customTime); }}
+                            >
+                                {!customTime && <View style={{ paddingHorizontal: 5 }}><Ionicons name="calendar-number-outline" size={18} color="white" /></View>}
+                                {customTime && <View style={{ paddingHorizontal: 5 }}><Ionicons name="calendar-number-outline" size={18} color="white" /></View>}
+                            </Pressable>
+                        )}
                     </View>
 
                     {/* If user wants set custom time */}
@@ -189,7 +184,7 @@ const OneSetting = (): ReactElement => {
                     )}
                 </View>
 
-                {errors.newValue && <Text style={[styles.error, { marginVertical: 4}]}>{errors.newValue.message}</Text>}
+                {errors.newValue && <Text style={[styles.error, { marginVertical: 4 }]}>{errors.newValue.message}</Text>}
                 <Controller
                     control={control}
                     name="newValue"
