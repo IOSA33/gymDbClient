@@ -43,7 +43,8 @@ const useDatabase = () => {
     const addDataWeight = async (weight: number): Promise<void> => {
         if (weight <= 0) throw new Error("Weight cant be negative.");
 
-        await db.runAsync(`INSERT OR IGNORE INTO userExercises (name, order_id) VALUES (?, (SELECT COALESCE(MAX(order_id), 0) + 1 FROM userExercises))`, ["weight"]);
+        // Weight always 0 because we dont want to change the others exrcises order_id values.
+        await db.runAsync(`INSERT OR IGNORE INTO userExercises (name, order_id) VALUES (?, 0)`, ["weight"]);
         await db.runAsync(
             `INSERT INTO userWorkouts (exercise_id, reps_or_value)
             VALUES ((SELECT id FROM userExercises WHERE name = 'weight'), ?)`,
@@ -54,7 +55,7 @@ const useDatabase = () => {
     const addDataWeightByDay = async (weight: number, date: Date): Promise<void> => {
         if (weight <= 0) throw new Error("Weight cant be negative.");
 
-        await db.runAsync(`INSERT OR IGNORE INTO userExercises (name, order_id) VALUES (?, (SELECT COALESCE(MAX(order_id), 0) + 1 FROM userExercises))`, ["weight"]);
+        await db.runAsync(`INSERT OR IGNORE INTO userExercises (name, order_id) VALUES (?, 0)`, ["weight"]);
         const toSqlite = (d: Date): string => {
             return d.toISOString().slice(0, 19).replace("T", " ");
         };
